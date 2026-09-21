@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>ohora Megawari Plus 4Q</title>
+<style>
+@page { size: 960px 540px; margin: 0; }
+* { margin:0; padding:0; box-sizing:border-box; }
+:root{
+  --ink:#1e2a4a; --ink2:#333a4d; --muted:#6b7185; --faint:#a3a8b8;
+  --pri:#7c3aed; --pri-l:#c4b5fd; --pri-xl:#ede5fe;
+  --card:#f5f0fd; --card2:#e6daf8; --gray:#f7f6f9; --gray2:#ece8f3; --line:#e8e4f0;
+}
+body{ background:#4a4a55; font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased; color:var(--ink); }
+.deck{ display:flex; flex-direction:column; align-items:center; gap:18px; padding:18px 0; }
+.page{ width:960px; height:540px; background:#fff; position:relative; overflow:hidden; flex:none; }
+.pad{ position:absolute; inset:26px 44px 32px; }
+/* header */
+.hd{ display:flex; justify-content:space-between; align-items:flex-end; padding-bottom:7px; border-bottom:2px solid var(--pri); }
+.hd .bd{ font-size:15px; font-weight:800; color:var(--pri); letter-spacing:.06em; }
+.hd .sec{ font-size:10.5px; font-weight:800; color:var(--ink); }
+h1{ font-size:23px; font-weight:800; letter-spacing:-.02em; margin-top:14px; }
+.basis{ font-size:8.5px; color:var(--muted); margin-top:5px; line-height:1.5; }
+.ft{ position:absolute; left:0; right:0; bottom:-20px; display:flex; justify-content:space-between;
+  font-size:8px; color:var(--faint); }
+.body{ margin-top:12px; }
+/* primitives */
+.row{ display:flex; gap:10px; }
+.col{ display:flex; flex-direction:column; gap:10px; }
+.f1{flex:1}.f2{flex:2}.f3{flex:3}.f4{flex:4}.f5{flex:5}.f7{flex:7}
+.box{ border:1px solid var(--line); border-radius:9px; padding:11px 14px; }
+.box.fill{ background:var(--card); border-color:transparent; }
+.box.fill2{ background:var(--card2); border-color:transparent; }
+.box.gray{ background:var(--gray); border-color:transparent; }
+.box.dark{ background:var(--ink); border-color:transparent; color:#fff; }
+.lb{ font-size:9.5px; font-weight:700; color:var(--ink); }
+.lb.m{ color:var(--muted); font-weight:600; }
+.big{ font-size:26px; font-weight:800; letter-spacing:-.03em; line-height:1.1; }
+.big.p{ color:var(--pri); }
+.unit{ font-size:11px; font-weight:700; margin-left:2px; }
+.sub{ font-size:8.6px; color:var(--muted); line-height:1.55; }
+.hr{ height:1px; background:var(--line); margin:8px 0; }
+.p{ color:var(--pri); } .b{ font-weight:800; } .mu{ color:var(--muted); }
+.num{ font-size:10px; font-weight:800; color:var(--pri); }
+.tag{ display:inline-block; font-size:8px; font-weight:700; padding:3px 8px; border-radius:20px;
+  background:var(--pri-xl); color:var(--pri); }
+.tag.g{ background:#e6f5ec; color:#1f8a4c; } .tag.d{ background:var(--ink); color:#fff; }
+.tag.o{ background:#fdeee8; color:#c2531c; }
+/* section title inside card */
+.ct{ font-size:11px; font-weight:800; margin-bottom:9px; }
+/* list */
+.li{ display:flex; gap:9px; align-items:flex-start; padding:6px 0; }
+.li + .li{ border-top:1px solid var(--line); }
+.li .ix{ font-size:9px; font-weight:800; color:var(--pri); min-width:15px; padding-top:1px; }
+.li .tx{ font-size:9.2px; line-height:1.6; color:var(--ink2); }
+/* table */
+table{ width:100%; border-collapse:collapse; }
+th,td{ font-size:8.8px; text-align:right; padding:5px 6px; border-bottom:1px solid var(--line); }
+th{ font-size:8px; font-weight:700; color:var(--muted); background:var(--gray); border-bottom:1px solid var(--line); }
+th:first-child,td:first-child{ text-align:left; }
+td.k{ font-weight:700; color:var(--ink); }
+tr.hi td{ background:var(--card); font-weight:800; color:var(--pri); }
+tr.tot td{ border-top:1.5px solid var(--ink); border-bottom:none; font-weight:800; }
+/* bars */
+.bar{ height:7px; border-radius:4px; background:var(--pri); }
+.track{ height:7px; border-radius:4px; background:var(--gray2); overflow:hidden; }
+.flow{ display:flex; align-items:center; gap:7px; }
+.arw{ color:var(--pri-l); font-size:11px; font-weight:800; }
+/* cover */
+.cover{ background:#fbfbfd; }
+/* compressed layout for dense pages */
+.tight .box{ padding:8px 12px; }
+.tight .big{ font-size:24px; }
+.tight h1{ margin-top:12px; }
+.tight .li{ padding:4px 0; }
+.tight .basis{ margin-top:4px; }
+.tight .ct{ margin-bottom:7px; }
+.tight th,.tight td{ padding:4px 6px; font-size:8.5px; }
+.tight .sub{ font-size:8.3px; }
+.tight .hr{ margin:6px 0; }
+.tight .row{ gap:9px; } .tight .col{ gap:9px; }
+.blob{ position:absolute; border-radius:50%; filter:blur(48px); opacity:.72; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- ===== 1. COVER ===== -->
+<div class="page cover">
+  <div class="blob" style="width:520px;height:440px;right:-90px;top:-150px;background:linear-gradient(140deg,#5eead4,#818cf8 55%,#a78bfa);"></div>
+  <div class="blob" style="width:420px;height:340px;right:60px;bottom:-140px;background:linear-gradient(140deg,#818cf8,#7c3aed);opacity:.6;"></div>
+  <div class="blob" style="width:300px;height:260px;left:-120px;bottom:20px;background:linear-gradient(140deg,#c4b5fd,#a5f3fc);opacity:.55;"></div>
+  <div style="position:absolute;left:44px;top:40px;font-size:17px;font-weight:800;font-style:italic;letter-spacing:-.02em;">Leferi</div>
+  <div style="position:absolute;left:44px;top:215px;">
+    <div style="font-size:52px;font-weight:800;letter-spacing:-.035em;line-height:1;">Megawari Plus<sup style="font-size:26px;top:-.55em;position:relative;">+</sup></div>
+    <div style="font-size:25px;font-weight:800;margin-top:12px;letter-spacing:-.02em;">4분기 진행 제안</div>
+    <div style="font-size:14px;font-weight:800;color:var(--pri);margin-top:20px;letter-spacing:.07em;">ohora JAPAN</div>
+    <div style="font-size:10px;color:var(--faint);margin-top:8px;letter-spacing:.04em;">2026.10 – 2026.12 &nbsp;·&nbsp; X 바이럴 단독</div>
+  </div>
+</div>
+
+<!-- ===== 2. 프로젝트 개요 ===== -->
+<div class="page"><div class="pad">
+  <div class="hd"><div class="bd">ohora</div><div class="sec">프로젝트 개요</div></div>
+  <h1>메가와리 프로젝트 개요</h1>
+  <div class="basis">운영 범위: X(구 Twitter) 바이럴 단독 · 퍼포먼스 광고 집행 제외 &nbsp;·&nbsp; 4차 메가와리 2026.11.20~12.02(Qoo10 공개 일정 기준 예상) &nbsp;·&nbsp; 환율 8.88원/엔 &nbsp;·&nbsp; VAT 별도</div>
+  <div class="body">
+    <div class="row">
+      <div class="box fill f1"><div class="lb m">캠페인 기간</div><div class="big" style="margin-top:6px;">92<span class="unit">일</span></div>
+        <div class="hr"></div><div class="sub">2026.10.01 ~ 12.31<br>메가와리 13일 + 평시 79일</div></div>
+      <div class="box fill f1"><div class="lb m">운영 채널</div><div class="big" style="margin-top:6px;">X<span class="unit">단독</span></div>
+        <div class="hr"></div><div class="sub">바이럴 투고·확산 전담<br>퍼포먼스 광고 운영 제외</div></div>
+      <div class="box fill f1"><div class="lb m">보장 KPI</div><div class="big p" style="margin-top:6px;">1,000만<span class="unit">IMP</span></div>
+        <div class="hr"></div><div class="sub">예산 1억원당 보장 노출<br>최대 2,000만 IMP</div></div>
+      <div class="box fill f1"><div class="lb m">기대 효과</div><div class="big p" style="margin-top:6px;">ROAS 100<span class="unit">% 이상</span></div>
+        <div class="hr"></div><div class="sub">바이럴 예산 대비 매출<br>손익분기 = 예산 100%</div></div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <div class="box f3">
+        <div class="ct">과업 범위</div>
+        <div style="display:flex;gap:9px;">
+          <div style="flex:1;background:var(--gray);border-radius:7px;padding:10px 11px;">
+            <div class="tag">포함</div>
+            <div class="sub" style="margin-top:7px;color:var(--ink2);line-height:1.85;">· X 크리에이터 캐스팅·투고 운영<br>· 콘텐츠 기획·제작 및 후크 설계<br>· 확산 증폭(앰플리피케이션)<br>· 반응 키워드 실시간 추적·교체<br>· 주간 의사결정 리포트</div>
+          </div>
+          <div style="flex:1;background:var(--gray);border-radius:7px;padding:10px 11px;">
+            <div class="tag o">제외</div>
+            <div class="sub" style="margin-top:7px;color:var(--ink2);line-height:1.85;">· 퍼포먼스 광고 집행·리포팅<br>· 상세페이지·스토어 운영<br>· 대형 PR 캐스팅 비용(별도 견적)<br>· 촬영 스튜디오·모델 실비<br>· VAT 및 일본 소비세</div>
+          </div>
+        </div>
+      </div>
+      <div class="box fill f4">
+        <div class="ct">제안 구조</div>
+        <div class="li"><div class="ix">01</div><div class="tx"><span class="b">바이럴 단독 · 보장 IMP 구조</span> — 예산 <span class="b p">1억원당 보장 1,000만 IMP</span>, 상한 2,000만 IMP. 퍼포먼스 없이 노출을 계약 지표로 관리</div></div>
+          <div class="li"><div class="ix">02</div><div class="tx"><span class="b">3개 예산안 제시</span> — <span class="b p">1억 / 1.5억 / 2억원</span>. 어느 안이든 ROAS 100% 이상을 손익분기선으로 설계</div></div>
+          <div class="li"><div class="ix">03</div><div class="tx"><span class="b">10·11·12월 25 : 50 : 25 배분</span> — 11월 4차 메가와리에 노출의 절반을 집중, 10월 사전 적립 · 12월 연말 유지</div></div>
+          <div class="li"><div class="ix">04</div><div class="tx"><span class="b">실측 데이터 기반</span> — 2025.01~2026.09.10 X 여론 · 메가와리 7회차 확산 데이터로 타깃과 콘텐츠 축 도출</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft"><span>Megawari Plus⁺ · 4분기 진행 제안</span><span>2</span></div>
+</div></div>
+
+<!-- ===== 3. 일본 시장 및 트렌드 ===== -->
+<div class="page"><div class="pad">
+  <div class="hd"><div class="bd">ohora</div><div class="sec">일본 시장 및 트렌드 분석</div></div>
+  <h1>일본 셀프네일 시장 구조</h1>
+  <div class="basis">시장 규모: 리크루트 「네일 시장 조사」 2024년 기준 &nbsp;·&nbsp; EC 카테고리 비중: 2026.2~4 주요 EC몰 조사 &nbsp;·&nbsp; 브랜드 실적: 공개 보도자료 기준 &nbsp;·&nbsp; VAT 별도</div>
+  <div class="body">
+    <div class="row">
+      <div class="box fill f1"><div class="lb m">일본 네일 시장</div><div class="big" style="margin-top:6px;">1,390<span class="unit">억 엔</span></div>
+        <div class="hr"></div><div class="sub">2024년 · 전년 대비 <span class="b p">+16.3%</span><br>최근 5년 내 최고 규모</div></div>
+      <div class="box fill f1"><div class="lb m">EC 젤네일 비중</div><div class="big" style="margin-top:6px;">54.0<span class="unit">%</span></div>
+        <div class="hr"></div><div class="sub">주요 EC몰 네일 카테고리 중<br>젤네일이 과반 점유</div></div>
+      <div class="box fill f1"><div class="lb m">단가 구조</div><div class="big" style="margin-top:6px;">1/5<span class="unit">수준</span></div>
+        <div class="hr"></div><div class="sub">살롱 1회 ~<span class="b">¥10,000</span><br>셀프 젤 1박스 ~<span class="b">¥1,800</span></div></div>
+      <div class="box fill f1"><div class="lb m">메가와리</div><div class="big p" style="margin-top:6px;">연 4회<span class="unit">× 13일</span></div>
+        <div class="hr"></div><div class="sub">일본 뷰티 EC 최대 세일<br>20% 쿠폰 3구간 배포</div></div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <div class="box f4">
+        <div class="ct">시장 트렌드 3</div>
+        <div class="li"><div class="ix">01</div><div class="tx"><span class="b">고단가화</span> — 셀프네일 시장은 <span class="b">수량 감소 · 단가 상승</span>. 키트·머신 등 「한 번에 갖추는」 구매가 객단가를 끌어올리는 국면</div></div>
+        <div class="li"><div class="ix">02</div><div class="tx"><span class="b">세미프로 수요</span> — 살롱 대비 1/5 가격으로 <span class="b">살롱급 마감</span>을 재현하려는 수요. 「퀄리티 타협 없는 셀프」가 구매 기준</div></div>
+        <div class="li"><div class="ix">03</div><div class="tx"><span class="b">세일 집중 구매</span> — 연 4회 메가와리에 뷰티 카테고리 구매가 몰리는 구조. <span class="b p">평시는 탐색, 세일에 결제</span></div></div>
+      </div>
+      <div class="box fill f3">
+        <div class="ct">ohora의 일본 시장 포지션</div>
+        <div style="display:flex;gap:8px;margin-bottom:9px;">
+          <div style="flex:1;background:#fff;border-radius:7px;padding:9px 10px;"><div class="sub">일본 진출</div><div style="font-size:15px;font-weight:800;margin-top:2px;">2021년</div></div>
+          <div style="flex:1;background:#fff;border-radius:7px;padding:9px 10px;"><div class="sub">14개월 누적</div><div style="font-size:15px;font-weight:800;margin-top:2px;">30억 엔</div></div>
+          <div style="flex:1;background:#fff;border-radius:7px;padding:9px 10px;"><div class="sub">자사 EC 비중</div><div style="font-size:15px;font-weight:800;margin-top:2px;">과반</div></div>
+        </div>
+        <div class="sub" style="line-height:1.85;color:var(--ink2);">· 한국 세미큐어 젤네일 <span class="b">카테고리 1위</span> · 400+ SKU<br>· 자체 개발 <span class="b">세미큐어 젤</span> = 「살롱 퀄리티 × 집에서 간편하게」<br>· 자사 EC 비중이 절반을 넘는 구조 — <span class="b p">브랜드 수요가 이미 형성된 상태</span><br>· 따라서 4분기 과제는 인지 확보가 아니라 <span class="b p">세일 타이밍 수요 집중</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft"><span>Megawari Plus⁺ · 4분기 진행 제안</span><span>3</span></div>
+</div></div>
+
+<!-- ===== 4. 경쟁 브랜드 분석 ===== -->
+<div class="page"><div class="pad tight">
+  <div class="hd"><div class="bd">ohora</div><div class="sec">경쟁 브랜드 분석</div></div>
+  <h1>ohora vs DASHING DIVA · X 확산 구조</h1>
+  <div class="basis">기준: X 검색 수집 표본 (ohora / オホーラ, DASHING DIVA / ダッシングディバ) · 2025.01.01~2026.09.10 · 게시물 노출(views) 합계 &nbsp;·&nbsp; 검색 결과 표본이므로 전수 집계가 아닌 <b>상대 비교 지표</b></div>
+  <div class="body">
+    <div class="row">
+      <div class="box fill2 f3">
+        <div class="lb">ohora</div>
+        <div class="big p" style="margin-top:4px;">1,401만<span class="unit">IMP</span></div>
+        <div class="sub" style="margin-top:4px;">수집 게시물 <span class="b">39건</span> · 건당 평균 <span class="b">35.9만 IMP</span></div>
+      </div>
+      <div class="box gray f3">
+        <div class="lb">DASHING DIVA</div>
+        <div class="big" style="margin-top:4px;color:var(--ink2);">52만<span class="unit">IMP</span></div>
+        <div class="sub" style="margin-top:4px;">수집 게시물 <span class="b">22건</span> · 건당 평균 <span class="b">2.4만 IMP</span></div>
+      </div>
+      <div class="box dark f2" style="display:flex;flex-direction:column;justify-content:center;">
+        <div style="font-size:9px;opacity:.7;font-weight:600;">노출 격차</div>
+        <div style="font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:2px;">26.9<span style="font-size:13px;">배</span></div>
+        <div style="font-size:8.4px;opacity:.72;margin-top:4px;line-height:1.5;">ohora가 X에서<br>압도적 확산 우위</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <div class="box f1">
+        <div class="ct">ohora — 유저 오가닉 확산형</div>
+        <table>
+          <tr><th>확산 축</th><th>건수</th><th>노출 IMP</th></tr>
+          <tr class="hi"><td class="k">育爪·네일강화제</td><td>10건</td><td>769만</td></tr>
+          <tr><td class="k">IP 콜라보(디즈니·트위스테)</td><td>36건</td><td>628만</td></tr>
+          <tr><td class="k">지속력「2주 유지」</td><td>11건</td><td>331만</td></tr>
+          <tr><td class="k">「티 안 남 · 살롱급」</td><td>7건</td><td>329만</td></tr>
+          <tr><td class="k">간편·시간「10분」</td><td>18건</td><td>320만</td></tr>
+          <tr><td class="k">사회인·TPO</td><td>3건</td><td>187만</td></tr>
+        </table>
+        <div class="sub" style="margin-top:8px;">상위 확산 3건이 모두 <span class="b p">일반 유저의 자발 게시물</span><br>720만 / 130만 / 130만 IMP — 브랜드 공식 계정 최고치(110만)를 상회</div>
+      </div>
+      <div class="box f1">
+        <div class="ct">DASHING DIVA — 셀럽·이벤트 확산형</div>
+        <table>
+          <tr><th>확산 축</th><th>건수</th><th>노출 IMP</th></tr>
+          <tr class="hi"><td class="k">셀럽·아이돌(IVE 장원영)</td><td>24건</td><td>59.4만</td></tr>
+          <tr><td class="k">당첨·경품 이벤트</td><td>15건</td><td>2.7만</td></tr>
+          <tr><td class="k">간편·시간</td><td>14건</td><td>1.4만</td></tr>
+          <tr><td class="k">이탈·불편 언급</td><td>6건</td><td>3.8만</td></tr>
+          <tr><td class="k">지속력</td><td>4건</td><td>1.0만</td></tr>
+          <tr><td class="k">育爪·강화제</td><td>1건</td><td>—</td></tr>
+        </table>
+        <div class="sub" style="margin-top:8px;">확산의 <span class="b">22.2%</span>가 브랜드 뮤즈 관련 — 팬덤 계정 1곳에 의존<br><span class="b">제품 경험 UGC 노출은 ohora의 1/100 수준</span></div>
+      </div>
+    </div>
+    <div class="box fill" style="margin-top:10px;padding:10px 15px;">
+      <div class="sub" style="color:var(--ink2);"><span class="b p">시사점</span> &nbsp;— DASHING DIVA는 셀럽 기용으로 도달을 <span class="b">구매</span>하고, ohora는 제품 경험 UGC로 도달을 <span class="b">획득</span>한다. 4분기 전략은 새로운 도달을 사는 것이 아니라, <span class="b p">이미 자발적으로 발생하는 확산 축을 메가와리 타이밍에 증폭</span>하는 것.</div>
+    </div>
+  </div>
+  <div class="ft"><span>Megawari Plus⁺ · 4분기 진행 제안</span><span>4</span></div>
+</div></div>
+
+<!-- ===== 5. X 여론 - 긍정 ===== -->
+<div class="page"><div class="pad">
+  <div class="hd"><div class="bd">ohora</div><div class="sec">브랜드·제품 분석</div></div>
+  <h1>일본 X 여론 분석 ① 확산되는 언어</h1>
+  <div class="basis">기준: X 검색 수집 표본 204건(ohora / オホーラ / オホラ) · 전 기간 · 게시물 노출(views) 합계 &nbsp;·&nbsp; 노출은 X 표기값 기준 &nbsp;·&nbsp; VAT 별도</div>
+  <div class="body">
+    <div class="row">
+      <div class="box f7">
+        <div class="ct">확산 축별 노출 기여</div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div><div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;"><span>育爪 · 네일강화제 「자연손톱 키우기」</span><span class="p">769만 IMP · 10건</span></div>
+            <div class="track" style="margin-top:4px;"><div class="bar" style="width:100%"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;"><span>IP 콜라보 「디즈니 · 트위스테」</span><span class="p">628만 IMP · 36건</span></div>
+            <div class="track" style="margin-top:4px;"><div class="bar" style="width:81.7%"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;"><span>지속력 「2주는 간다」</span><span class="p">331만 IMP · 11건</span></div>
+            <div class="track" style="margin-top:4px;"><div class="bar" style="width:43.1%"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;"><span>퀄리티 「티 안 남 · 살롱과 구분 불가」</span><span class="p">329만 IMP · 7건</span></div>
+            <div class="track" style="margin-top:4px;"><div class="bar" style="width:42.8%"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;"><span>간편 「10분이면 끝」</span><span class="p">320만 IMP · 18건</span></div>
+            <div class="track" style="margin-top:4px;"><div class="bar" style="width:41.6%"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;"><span>사회인 · TPO 「직장에서도 가능」</span><span class="p">187만 IMP · 3건</span></div>
+            <div class="track" style="margin-top:4px;"><div class="bar" style="width:24.3%"></div></div></div>
+        </div>
+      </div>
+      <div class="box fill f5">
+        <div class="ct">최대 확산 게시물</div>
+        <div class="li" style="border:none;"><div class="ix">01</div><div class="tx"><span class="b p">720만 IMP</span> · 2026.09.03<br><span class="mu" style="font-size:8.6px;">「아무 생각 없이 ohora 강화제만 발라두면 3~4개월이면 이렇게 된다」 — <span class="b">育爪</span> 논쟁 속 자발 추천</span></div></div>
+        <div class="li"><div class="ix">02</div><div class="tx"><span class="b p">130만 IMP</span> · 2026.04.30<br><span class="mu" style="font-size:8.6px;">「사회인은 ohora 젤네일칩 추천. 자기 전 15분, 2주는 여유. 플라스틱이 아니라 <span class="b">살롱용 젤</span>이라 들킨 적 없다」</span></div></div>
+        <div class="li"><div class="ix">03</div><div class="tx"><span class="b p">130만 IMP</span> · 2026.09.17<br><span class="mu" style="font-size:8.6px;">「손재주 없는 사람인데 <span class="b">10분에 붙이고 2주</span>. 손 씻어도 목욕해도 끄떡없다」</span></div></div>
+        <div class="li"><div class="ix">04</div><div class="tx"><span class="b">110만 IMP</span> · 2026.06.03<br><span class="mu" style="font-size:8.6px;">공식 계정 — 트위스테 7개 기숙사 콜라보 발매 고지</span></div></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <div class="box gray f1" style="padding:10px 13px;"><div class="lb">확산되는 문장 구조</div>
+        <div class="sub" style="margin-top:6px;line-height:1.75;color:var(--ink2);"><span class="b">「불편 → 해결」 1인칭 서사</span><br>제품 스펙 나열이 아니라 <span class="b p">상황 → 시간 → 지속일수</span> 순으로 말할 때 확산</div></div>
+      <div class="box gray f1" style="padding:10px 13px;"><div class="lb">숫자가 후크</div>
+        <div class="sub" style="margin-top:6px;line-height:1.75;color:var(--ink2);"><span class="b">10분 · 2주 · 3~4개월</span><br>상위 확산 게시물 전부가 구체적 숫자를 포함</div></div>
+      <div class="box gray f1" style="padding:10px 13px;"><div class="lb">경쟁 대상은 살롱</div>
+        <div class="sub" style="margin-top:6px;line-height:1.75;color:var(--ink2);"><span class="b">「バレない(티 안 남)」</span><br>비교 기준이 타 셀프 브랜드가 아닌 <span class="b p">네일 살롱</span></div></div>
+      <div class="box gray f1" style="padding:10px 13px;"><div class="lb">IP는 유통까지 확장</div>
+        <div class="sub" style="margin-top:6px;line-height:1.75;color:var(--ink2);"><span class="b">교환 · 양도 · 가챠</span><br>콜라보 발매 후 팬덤 내 2차 거래 게시물이 추가 확산</div></div>
+    </div>
+  </div>
+  <div class="ft"><span>Megawari Plus⁺ · 4분기 진행 제안</span><span>5</span></div>
+</div></div>
+
+<!-- ===== 6. X 여론 - 부정/과제 ===== -->
+<div class="page"><div class="pad">
+  <div class="hd"><div class="bd">ohora</div><div class="sec">브랜드·제품 분석</div></div>
+  <h1>일본 X 여론 분석 ② 리스크와 과제</h1>
+  <div class="basis">기준: X 검색 수집 표본 204건(ohora / オホーラ / オホラ) · 전 기간 &nbsp;·&nbsp; 부정·이탈 언급은 키워드 매칭 기준 &nbsp;·&nbsp; VAT 별도</div>
+  <div class="body">
+    <div class="row">
+      <div class="box f1"><div class="lb m">부정 · 이탈 언급 비중</div><div class="big" style="margin-top:6px;">10.8<span class="unit">%</span></div>
+        <div class="hr"></div><div class="sub">204건 중 <span class="b">22건</span><br>브랜드 위기 수준은 아님</div></div>
+      <div class="box f1"><div class="lb m">부정 언급 노출 비중</div><div class="big" style="margin-top:6px;">5.2<span class="unit">%</span></div>
+        <div class="hr"></div><div class="sub">긍정 확산 대비 <span class="b">1/19</span><br>확산력이 약한 소수 의견</div></div>
+      <div class="box fill f1"><div class="lb m">「オホラ」검색 노이즈</div><div class="big p" style="margin-top:6px;">58.5<span class="unit">%</span></div>
+        <div class="hr"></div><div class="sub">단모음 표기 82건 중 브랜드 무관<br>표기 통일이 측정 전제</div></div>
+      <div class="box f1"><div class="lb m">세일·쿠폰 언급</div><div class="big" style="margin-top:6px;">13<span class="unit">건</span></div>
+        <div class="hr"></div><div class="sub">메가와리·쿠폰·포인트 환원<br><span class="b">딜 탐색 대화가 상시 존재</span></div></div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <div class="box f1">
+        <div class="ct">확인된 불만 유형과 4분기 대응</div>
+        <div class="li" style="border:none;"><div class="ix">01</div><div class="tx"><span class="b">부착 지속 편차</span> — 「중지만 1주 만에 떨어졌다」 「들뜨면서 머리카락이 낀다」<br><span class="p b" style="font-size:8.6px;">→ 부착 전 유분 제거·사이즈 선택 하우투를 상시 소재로 운영</span></div></div>
+        <div class="li"><div class="ix">02</div><div class="tx"><span class="b">프라이머 잔여</span> — 「칩을 떼도 프라이머가 손톱에서 제거되지 않는다」<br><span class="p b" style="font-size:8.6px;">→ 오프 루틴 전용 소재 제작 · 리무버 동시 소구</span></div></div>
+        <div class="li"><div class="ix">03</div><div class="tx"><span class="b">발색 기대 차이</span> — 「블루베이스용이라 했는데 내 손톱에선 오렌지로 발색」<br><span class="p b" style="font-size:8.6px;">→ 퍼스널컬러별 실착 비교 콘텐츠로 기대값 정렬</span></div></div>
+        <div class="li"><div class="ix">04</div><div class="tx"><span class="b">강화제 효과 편차</span> — 「2일 만에 깨지고 5일에 부러졌다」 ↔ 720만 IMP 추천글도 동일 제품<br><span class="p b" style="font-size:8.6px;">→ 사용 기간·횟수 조건을 명시한 사용법 소재로 편차 해소</span></div></div>
+      </div>
+      <div class="box fill f1">
+        <div class="ct">브랜드 표기 통일 과제</div>
+        <div style="background:#fff;border-radius:7px;padding:10px 12px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="flex:1;"><div class="sub">현재 혼용 표기</div><div style="font-size:13px;font-weight:800;margin-top:3px;">オホラ</div><div class="sub" style="margin-top:3px;">브랜드 관련 <span class="b">41.5%</span> · 노이즈 <span class="b">58.5%</span></div></div>
+            <div class="arw">→</div>
+            <div style="flex:1;"><div class="sub">4분기 고정 표기</div><div style="font-size:13px;font-weight:800;margin-top:3px;color:var(--pri);">オホーラ</div><div class="sub" style="margin-top:3px;">+ 영문 <span class="b">ohora</span> 병기</div></div>
+          </div>
+        </div>
+        <div class="sub" style="margin-top:9px;line-height:1.8;color:var(--ink2);">「オホラ」 검색 시 성경 인명·아이돌 응원 구호·음악가 이름 등 <span class="b">무관 게시물이 과반</span>. 투고·해시태그 표기를 통일하지 않으면 확산량 측정 자체가 왜곡됨</div>
+        <div class="hr"></div>
+        <div class="lb">약기법 운영 기준</div>
+        <div class="sub" style="margin-top:6px;line-height:1.8;color:var(--ink2);">· 「育爪」는 <span class="b">유저 언어</span>로만 사용 — 브랜드 투고에서 치료·성장 효능 표현 배제<br>· 「손톱 보호 · 손끝 정돈」 범위 내 표현으로 운영<br>· 발행 전 검수 단계에서 사전 필터링</div>
+      </div>
+    </div>
+  </div>
+  <div class="ft"><span>Megawari Plus⁺ · 4분기 진행 제안</span><span>6</span></div>
+</div></div>
+
+<!-- ===== 7. 메가와리 7회차 분석 ===== -->
+<div class="page"><div class="pad">
+  <div class="hd"><div class="bd">ohora</div><div class="sec">타깃 정의</div></div>
+  <h1>메가와리 7회차 X 확산 분석</h1>
+  <div class="basis">분석 기간 2025.01.01~2026.09.10 · 메가와리 일정은 Qoo10 공개 일정 기준 &nbsp;·&nbsp; X 검색 수집 표본의 게시물 노출(views) 합계 · 전수 집계가 아닌 <b>상대 비교 지표</b> &nbsp;·&nbsp; VAT 별도</div>
+  <div class="body">
+    <div class="row">
+      <div class="box f7">
+        <table>
+          <tr><th>회차</th><th>기간 (13일)</th><th>ohora 건수</th><th>ohora 노출</th><th>DD 건수</th><th>DD 노출</th></tr>
+          <tr><td class="k">1차</td><td>2025.02.28 ~ 03.12</td><td>2건</td><td>0.6만</td><td>0건</td><td>—</td></tr>
+          <tr><td class="k">2차</td><td>2025.05.31 ~ 06.12</td><td>0건</td><td>—</td><td>0건</td><td>—</td></tr>
+          <tr><td class="k">3차</td><td>2025.08.31 ~ 09.12</td><td>0건</td><td>—</td><td>2건</td><td>3.8만</td></tr>
+          <tr><td class="k">4차</td><td>2025.11.21 ~ 12.03</td><td>1건</td><td>12.4만</td><td>0건</td><td>—</td></tr>
+          <tr><td class="k">5차</td><td>2026.02.27 ~ 03.11</td><td>4건</td><td>48.6만</td><td>3건</td><td>8.3만</td></tr>
+          <tr><td class="k">6차</td><td>2026.05.29 ~ 06.10</td><td>6건</td><td>233.3만</td><td>0건</td><td>—</td></tr>
+          <tr class="hi"><td class="k">7차</td><td>2026.08.28 ~ 09.09</td><td>3건</td><td>738.9만</td><td>2건</td><td>7.8만</td></tr>
+          <tr class="tot"><td>합계</td><td>91일</td><td>16건</td><td class="p">1,034만</td><td>7건</td><td>19.9만</td></tr>
+        </table>
+      </div>
+      <div class="col f5">
+        <div class="box fill2"><div class="lb m">메가와리 기간 노출 집중도</div>
+          <div class="big p" style="margin-top:5px;">73.8<span class="unit">%</span></div>
+          <div class="sub" style="margin-top:5px;">전체 기간의 <span class="b">14.7%</span>(91일)인 메가와리 기간이 ohora 전체 노출의 <span class="b">약 3/4</span> 차지</div>
+        </div>
+        <div class="box"><div class="lb m">메가와리 vs 평시 · 건당 노출</div>
+          <div style="display:flex;align-items:flex-end;gap:12px;margin-top:7px;">
+            <div style="flex:1;"><div class="sub">메가와리</div><div style="font-size:18px;font-weight:800;color:var(--pri);">64.6만</div></div>
+            <div class="arw" style="padding-bottom:5px;">vs</div>
+            <div style="flex:1;"><div class="sub">평시</div><div style="font-size:18px;font-weight:800;color:var(--ink2);">16.0만</div></div>
+            <div style="flex:1;text-align:right;"><div class="sub">배수</div><div style="font-size:18px;font-weight:800;">4.0배</div></div>
+          </div>
+          <div class="sub" style="margin-top:6px;">같은 1건을 올려도 메가와리 기간에는 <span class="b p">4배의 노출</span>이 발생</div>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <div class="box fill f1" style="padding:11px 14px;"><div class="lb">① 회차를 거듭할수록 확산 규모가 계단식 상승</div>
+        <div class="sub" style="margin-top:6px;line-height:1.75;color:var(--ink2);">1차 0.6만 → 5차 48.6만 → 6차 233.3만 → <span class="b p">7차 738.9만 IMP</span><br>최근 3개 회차(5·6·7차)가 7회차 전체 노출의 <span class="b">98.7%</span></div></div>
+      <div class="box fill f1" style="padding:11px 14px;"><div class="lb">② 경쟁사 대비 격차가 회차마다 확대</div>
+        <div class="sub" style="margin-top:6px;line-height:1.75;color:var(--ink2);">메가와리 기간 누적 ohora 1,034만 vs DD 19.9만 — <span class="b p">52배</span><br>DASHING DIVA는 메가와리 기간에 특별한 확산 증가 없음</div></div>
+      <div class="box fill f1" style="padding:11px 14px;"><div class="lb">③ 확산은 「기간」이 아니라 「타이밍」에 몰림</div>
+        <div class="sub" style="margin-top:6px;line-height:1.75;color:var(--ink2);">6차는 <span class="b">개시 D-1 ~ D+6</span>, 7차는 <span class="b">D+4 ~ D+8</span>에 집중<br>→ 개시 전 사전 적립 + 쿠폰 마감일 재점화가 핵심</div></div>
+    </div>
+  </div>
+  <div class="ft"><span>Megawari Plus⁺ · 4분기 진행 제안</span><span>7</span></div>
+</div></div>
+
+<!-- ===== 8. 월별 추이 ===== -->
+<div class="page"><div class="pad">
+  <div class="hd"><div class="bd">ohora</div><div class="sec">타깃 정의</div></div>
+  <h1>월별 확산 추이 · 2025.01 ~ 2026.09</h1>
+  <div class="basis">기준: X 검색 수집 표본의 월별 게시물 노출(views) 합계 · 2026.09는 09.10까지 &nbsp;·&nbsp; 회색 구간 = 메가와리 개최월 &nbsp;·&nbsp; 2026.09는 축 상한을 초과하여 절단 표기 &nbsp;·&nbsp; VAT 별도</div>
+  <div class="body">
+    <div class="box" style="padding:14px 16px;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <div class="ct" style="margin:0;">월별 노출 IMP</div>
+        <div class="sub">단위: 만 IMP &nbsp;·&nbsp; <span style="color:var(--pri);">■</span> 메가와리 개최월 &nbsp; <span style="color:#cfcad9;">■</span> 평시</div>
+      </div>
+      <svg viewBox="0 0 880 205" style="width:100%;height:205px;margin-top:10px;">
+        <line x1="34" y1="170" x2="878" y2="170" stroke="#e8e4f0" stroke-width="1"/>
+        <line x1="34" y1="112" x2="878" y2="112" stroke="#f2f0f6" stroke-width="1"/>
+        <line x1="34" y1="54" x2="878" y2="54" stroke="#f2f0f6" stroke-width="1"/>
+        <text x="30" y="173" font-size="7.5" fill="#a3a8b8" text-anchor="end">0</text>
+        <text x="30" y="115" font-size="7.5" fill="#a3a8b8" text-anchor="end">100</text>
+        <text x="30" y="57" font-size="7.5" fill="#a3a8b8" text-anchor="end">200</text>
+        <g id="bars"></g>
+      </svg>
+      <script>
+      (function(){
+        var D=[["25.01",24.6,0],["25.02",0,0],["25.03",8.9,1],["25.04",0.6,0],["25.05",0,0],["25.06",4.8,1],
+                ["25.07",0,0],["25.08",0,0],["25.09",26.9,1],["25.10",18.2,0],["25.11",33.1,1],["25.12",0,0],
+                ["26.01",0.3,0],["26.02",0.5,0],["26.03",48.1,1],["26.04",130.4,0],["26.05",79.0,1],["26.06",233.3,1],
+                ["26.07",0,0],["26.08",53.5,1],["26.09",738.9,1]];
+        var g=document.getElementById('bars'), x0=40, w=(872-x0)/D.length, bw=w*0.52, base=170, top=20, max=245;
+        D.forEach(function(d,i){
+          var cx=x0+w*i+w/2, h=Math.min(d[1],max)/max*(base-top), cut=d[1]>max;
+          if(cut) h=base-top;
+          var y=base-h, col=d[2]?'#7c3aed':'#cfcad9';
+          if(h>0) g.innerHTML+='<rect x="'+(cx-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="2.5" fill="'+col+'"/>';
+          if(cut){
+            g.innerHTML+='<rect x="'+(cx-bw/2-2)+'" y="'+(y+30)+'" width="'+(bw+4)+'" height="9" fill="#fff"/>';
+            g.innerHTML+='<path d="M'+(cx-bw/2-2)+' '+(y+40)+' L'+(cx+bw/2+2)+' '+(y+32)+'" stroke="#7c3aed" stroke-width="1.3" fill="none"/>';
+            g.innerHTML+='<path d="M'+(cx-bw/2-2)+' '+(y+37)+' L'+(cx+bw/2+2)+' '+(y+29)+'" stroke="#7c3aed" stroke-width="1.3" fill="none"/>';
+          }
+          if(d[1]>=18) g.innerHTML+='<text x="'+cx+'" y="'+(y-4)+'" font-size="7.5" font-weight="700" fill="'+(d[2]?'#7c3aed':'#6b7185')+'" text-anchor="middle">'+d[1]+'</text>';
+          g.innerHTML+='<text x="'+cx+'" y="183" font-size="7" fill="'+(d[2]?'#7c3aed':'#a3a8b8')+'" font-weight="'+(d[2]?'700':'400')+'" text-anchor="middle">'+d[0]+'</text>';
+        });
+        var lx=x0+w*(D.length-1)-6;
+        g.innerHTML+='<text x="'+lx+'" y="46" font-size="7.8" font-weight="800" fill="#7c3aed" text-anchor="end">축 상한 초과 · 절단 표기 ↗</text>';
+      })();
+      </script>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <div class="box fill f1" style="padding:11px 13px;"><div class="lb">가장 몰린 시점</div>
+        <div class="sub" style="margin-top:6px;line-height:1.75;color:var(--ink2);"><span class="b p">2026.09</span> 738.9만 · 7차 메가와리<br><span class="b">2026.06</span> 233.3만 · 6차 + IP 콜라보 발표<br><span class="b">2026.04</span> 130.4만 · 사회인 TPO UGC 단발 확산</div></div>
+      <div class="box gray f1" style="padding:11px 13px;"><div class="lb">확산 트리거 3종</div>
+        <div class="sub" style="margin-top:6px;line-height:1.75;color:var(--ink2);">① <span class="b">메가와리 개시·쿠폰 마감일</span><br>② <span class="b">IP 콜라보 발표일</span> (예약·발매 2회 피크)<br>③ <span class="b">育爪·손톱 관리 논쟁</span> (인용 확산)</div></div>
+      <div class="box gray f1" style="padding:11px 13px;"><div class="lb">2025년 대비 구조 변화</div>
+        <div class="sub" style="margin-top:6px;line-height:1.75;color:var(--ink2);">2025년 연간 누적 <span class="b">60.9만</span> IMP<br>2026년 1~9.10 누적 <span class="b p">1,340만</span> IMP<br>→ <span class="b">22배</span>. 확산 기반이 이미 완성된 상태</div></div>
+      <div class="box gray f1" style="padding:11px 13px;"><div class="lb">4분기 시사점</div>
+        <div class="sub" style="margin-top:6px;line-height:1.75;color:var(--ink2);">평시는 <span class="b">저변 적립</span>, 메가와리는 <span class="b p">집중 점화</span><br>10월에 대화량을 쌓아두지 않으면<br>11월 메가와리에서 4배 레버리지를 놓침</div></div>
+    </div>
+  </div>
+  <div class="ft"><span>Megawari Plus⁺ · 4분기 진행 제안</span><span>8</span></div>
+</div></div>
+
+<!-- ===== 9. 타깃 정의 ===== -->
+<div class="page"><div class="pad">
+  <div class="hd"><div class="bd">ohora</div><div class="sec">타깃 정의</div></div>
+  <h1>일본 타깃층 정의</h1>
+  <div class="basis">기준: X 수집 표본 204건의 발화 맥락·프로필 분류 &nbsp;·&nbsp; 노출 기여도는 해당 키워드 매칭 게시물의 노출 합계 &nbsp;·&nbsp; VAT 별도</div>
+  <div class="body">
+    <div class="row">
+      <div class="box fill f1">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><div class="tag">CORE</div><div class="num">노출 기여 187만</div></div>
+        <div style="font-size:13px;font-weight:800;margin-top:8px;">사회인 셀프네일러</div>
+        <div class="sub" style="margin-top:3px;">20–34세 여성 직장인 · 오피스 TPO 제약</div>
+        <div class="hr"></div>
+        <div class="sub" style="line-height:1.8;color:var(--ink2);"><span class="b">상황</span> 네일 OK인 직장이지만 결국 TPO를 요구받음. 살롱은 시간·비용 부담<br><span class="b">후크</span> 「자기 전 10분 · 2주 유지 · 티 안 남」<br><span class="b">구매 동인</span> 살롱 대체 — 경쟁 대상은 타 브랜드가 아니라 <span class="b p">살롱 1회 ¥10,000</span></div>
+      </div>
+      <div class="box fill f1">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><div class="tag">GROWTH</div><div class="num">노출 기여 769만</div></div>
+        <div style="font-size:13px;font-weight:800;margin-top:8px;">育爪 · 손상 케어층</div>
+        <div class="sub" style="margin-top:3px;">전 연령 · 젤 손상 경험 후 자연손톱 지향</div>
+        <div class="hr"></div>
+        <div class="sub" style="line-height:1.8;color:var(--ink2);"><span class="b">상황</span> 반복 시술로 손톱이 약해진 상태. 「길면 오히려 궁상맞다」는 담백한 손끝 선호가 확산 중<br><span class="b">후크</span> 「강화제만 발라두면 3~4개월」<br><span class="b">구매 동인</span> 컬러가 아닌 <span class="b p">손톱 상태 개선</span> — 최대 확산 축</div>
+      </div>
+      <div class="box fill f1">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><div class="tag">BURST</div><div class="num">노출 기여 628만</div></div>
+        <div style="font-size:13px;font-weight:800;margin-top:8px;">IP 팬덤</div>
+        <div class="sub" style="margin-top:3px;">디즈니 · 트위스테 등 콜라보 팬층</div>
+        <div class="hr"></div>
+        <div class="sub" style="line-height:1.8;color:var(--ink2);"><span class="b">상황</span> 콜라보 발표 즉시 자발 확산. 예약·발매·가챠 3단계로 피크가 반복 발생<br><span class="b">후크</span> 「내 최애를 손끝에」 · 한정·노벨티<br><span class="b">구매 동인</span> 네일 수요가 아닌 <span class="b p">굿즈 수요</span> — 교환·양도까지 확산</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <div class="box f7">
+        <div class="ct">타깃별 4분기 운영 배분</div>
+        <table>
+          <tr><th>세그먼트</th><th>10월 (저변)</th><th>11월 (메가와리)</th><th>12월 (연말)</th><th>투고 비중</th></tr>
+          <tr><td class="k">사회인 셀프네일러</td><td>연말 모임·출근 장면</td><td>세일 구매 명분</td><td>연말 파티·귀성</td><td class="p b">40%</td></tr>
+          <tr><td class="k">育爪 · 손상 케어층</td><td>강화제 루틴 시작</td><td>강화제+젤 묶음</td><td>연말 손톱 리셋</td><td class="p b">35%</td></tr>
+          <tr><td class="k">IP 팬덤</td><td>콜라보 티저</td><td>한정·노벨티 고지</td><td>재입고·컴플리트</td><td class="p b">15%</td></tr>
+          <tr><td class="k">딜 헌터 (가격 민감)</td><td>쿠폰 사전 안내</td><td>쿠폰 마감일 리마인드</td><td>연말 특가</td><td class="p b">10%</td></tr>
+        </table>
+      </div>
+      <div class="box gray f5">
+        <div class="ct">타깃 정의의 핵심</div>
+        <div class="li" style="border:none;"><div class="ix">01</div><div class="tx">확산 기여 1위는 <span class="b">예쁜 네일을 원하는 층이 아니라 손톱이 상한 층</span> — 컬러 소구만으로는 최대 확산 축을 놓친다</div></div>
+        <div class="li"><div class="ix">02</div><div class="tx">사회인층은 <span class="b">규모는 작지만 전환이 확실</span>한 코어. 구매 명분이 「살롱 대체」로 명확</div></div>
+        <div class="li"><div class="ix">03</div><div class="tx">IP 팬덤은 <span class="b">타이밍 의존형</span>. 발표일에 맞춰야만 작동하므로 상시 축이 아닌 <span class="b p">스파이크 설계용</span>으로 배치</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft"><span>Megawari Plus⁺ · 4분기 진행 제안</span><span>9</span></div>
+</div></div>
+
+<!-- ===== 10. 마케팅 목표 및 KPI ===== -->
+<div class="page"><div class="pad tight">
+  <div class="hd"><div class="bd">ohora</div><div class="sec">마케팅 목표 및 KPI</div></div>
+  <h1>4분기 마케팅 목표 및 KPI</h1>
+  <div class="basis">보장 IMP = 계약 KPI · 미달 시 추가 투고로 보전 &nbsp;·&nbsp; 최대 IMP는 상한 가이드로 보장 대상이 아님 &nbsp;·&nbsp; 환율 8.88원/엔 &nbsp;·&nbsp; 모든 금액 VAT 및 일본 소비세 별도</div>
+  <div class="body">
+    <div class="box fill" style="padding:13px 16px;">
+      <div class="ct">KPI 구조 — 예산 1억원 기준</div>
+      <div class="flow" style="justify-content:space-between;">
+        <div style="flex:1;"><div class="sub">투입 예산</div><div style="font-size:19px;font-weight:800;margin-top:2px;">1억 원</div></div>
+        <div class="arw">→</div>
+        <div style="flex:1;"><div class="sub">보장 노출</div><div style="font-size:19px;font-weight:800;margin-top:2px;color:var(--pri);">1,000만 IMP</div><div class="sub">CPM 10,000원</div></div>
+        <div class="arw">→</div>
+        <div style="flex:1;"><div class="sub">최대 노출</div><div style="font-size:19px;font-weight:800;margin-top:2px;">2,000만 IMP</div><div class="sub">CPM 5,000원</div></div>
+        <div class="arw">→</div>
+        <div style="flex:1;"><div class="sub">유입 (1만 IMP당 88명)</div><div style="font-size:19px;font-weight:800;margin-top:2px;">8.8만 명</div></div>
+        <div class="arw">→</div>
+        <div style="flex:1;"><div class="sub">기대 ROAS</div><div style="font-size:19px;font-weight:800;margin-top:2px;color:var(--pri);">100% 이상</div></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <div class="box f7">
+        <div class="ct">예산안별 KPI</div>
+        <table>
+          <tr><th>구분</th><th>1억 원</th><th>1.5억 원</th><th>2억 원</th></tr>
+          <tr class="hi"><td class="k">보장 노출 (계약 KPI)</td><td>1,000만 IMP</td><td>1,500만 IMP</td><td>2,000만 IMP</td></tr>
+          <tr><td class="k">최대 노출 (상한 가이드)</td><td>2,000만 IMP</td><td>3,000만 IMP</td><td>4,000만 IMP</td></tr>
+          <tr><td class="k">보장 기준 CPM</td><td>10,000원</td><td>10,000원</td><td>10,000원</td></tr>
+          <tr><td class="k">최대 달성 시 CPM</td><td>5,000원</td><td>5,000원</td><td>5,000원</td></tr>
+          <tr><td class="k">보장 기준 유입</td><td>8.8만 명</td><td>13.2만 명</td><td>17.6만 명</td></tr>
+          <tr><td class="k">목표 매출 (ROAS 100%)</td><td>1억 원</td><td>1.5억 원</td><td>2억 원</td></tr>
+          <tr class="tot"><td>기대 ROAS</td><td class="p">100% 이상</td><td class="p">100% 이상</td><td class="p">100% 이상</td></tr>
+        </table>
+      </div>
+      <div class="col f5">
+        <div class="box"><div class="ct" style="margin-bottom:7px;">KPI 관리 원칙</div>
+          <div class="li" style="border:none;padding:5px 0;"><div class="ix">01</div><div class="tx"><span class="b">노출(IMP)은 계약 지표</span> — 보장 미달 시 잔여 물량을 추가 투고로 보전</div></div>
+          <div class="li" style="padding:5px 0;"><div class="ix">02</div><div class="tx"><span class="b">전환은 관리 지표</span> — UTM으로 콘텐츠별 유입·주문을 추적하되 계약 KPI에서는 제외</div></div>
+          <div class="li" style="padding:5px 0;"><div class="ix">03</div><div class="tx"><span class="b">보장과 최대의 차이</span>는 반응 확산(인용·리포스트)의 폭. 소재 적중 시 상한까지 도달</div></div>
+        </div>
+        <div class="box fill2" style="padding:11px 14px;">
+          <div class="lb">보조 KPI</div>
+          <div class="sub" style="margin-top:6px;line-height:1.85;color:var(--ink2);">· 30만 IMP 이상 게시물 <span class="b">분기 6건 이상</span><br>· 브랜드 정규 표기(オホーラ) 사용률 <span class="b">100%</span><br>· 메가와리 기간 노출 집중도 <span class="b p">50% 이상</span><br>· 주간 의사결정 리포트 <span class="b">13회</span> (매주)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ft"><span>Megawari Plus⁺ · 4분기 진행 제안</span><span>10</span></div>
+</div></div>
+
+<!-- ===== 11. 콘텐츠 및 캠페인 전략 ===== -->
+<div class="page"><div class="pad">
+  <div class="hd"><div class="bd">ohora</div><div class="sec">콘텐츠 및 캠페인 전략</div></div>
+  <h1>콘텐츠 및 캠페인 전략</h1>
+  <div class="basis">콘텐츠 축은 2025.01~2026.09.10 X 확산 데이터의 노출 기여도 순 &nbsp;·&nbsp; 3일 단위 기획·발행 사이클 &nbsp;·&nbsp; 약기법 범위 내 표현 운영 &nbsp;·&nbsp; VAT 별도</div>
+  <div class="body">
+    <div class="row">
+      <div class="box fill f1">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><div class="lb">축 1 · 育爪 루틴</div><div class="num">35%</div></div>
+        <div style="font-size:12px;font-weight:800;margin-top:7px;">「바르고 두면 3~4개월」</div>
+        <div class="hr"></div>
+        <div class="sub" style="line-height:1.8;color:var(--ink2);"><span class="b">장면</span> 젤 오프 직후 상한 손톱 → 4주·8주·12주 경과<br><span class="b">포맷</span> 비포애프터 타임랩스 · 주차별 기록<br><span class="b">후크</span> 「아무것도 안 하고 이것만 발랐다」<br><span class="b">표현 기준</span> 치료·성장 효능 표현 배제, 손톱 보호·손끝 정돈 범위</div>
+      </div>
+      <div class="box fill f1">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><div class="lb">축 2 · 사회인 TPO</div><div class="num">40%</div></div>
+        <div style="font-size:12px;font-weight:800;margin-top:7px;">「자기 전 10분, 2주 간다」</div>
+        <div class="hr"></div>
+        <div class="sub" style="line-height:1.8;color:var(--ink2);"><span class="b">장면</span> 퇴근 후 침대 · 출근 전 엘리베이터 · 회식 자리<br><span class="b">포맷</span> 1인칭 실시간 부착 영상 (무편집 10분)<br><span class="b">후크</span> 「살롱 예약 못 잡는 사람용」 · 「들킨 적 없음」<br><span class="b">표현 기준</span> 살롱 대비 시간·비용을 숫자로 명시</div>
+      </div>
+      <div class="box fill f1">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><div class="lb">축 3 · IP 콜라보</div><div class="num">15%</div></div>
+        <div style="font-size:12px;font-weight:800;margin-top:7px;">「최애를 손끝에」</div>
+        <div class="hr"></div>
+        <div class="sub" style="line-height:1.8;color:var(--ink2);"><span class="b">장면</span> 발표 → 예약 → 발매 → 착용 인증 4단계<br><span class="b">포맷</span> 디자인 클로즈업 · 컴플리트 세트 개봉<br><span class="b">후크</span> 한정 수량 · 노벨티 · 재입고<br><span class="b">표현 기준</span> IP 가이드라인 사전 확인 후 발행</div>
+      </div>
+      <div class="box gray f1">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><div class="lb">축 4 · 딜 리마인드</div><div class="num">10%</div></div>
+        <div style="font-size:12px;font-weight:800;margin-top:7px;">「쿠폰 오늘 마감」</div>
+        <div class="hr"></div>
+        <div class="sub" style="line-height:1.8;color:var(--ink2);"><span class="b">장면</span> 장바구니 캡처 · 쿠폰 적용 전후 금액 비교<br><span class="b">포맷</span> 짧은 텍스트 + 이미지 1장<br><span class="b">후크</span> 쿠폰 배포 구간(3회) 마감 직전 발행<br><span class="b">표현 기준</span> 가격 정보는 브랜드 확인 후 게재</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <div class="box f7">
+        <div class="ct">메가와리 운영 설계 (11.20 ~ 12.02)</div>
+        <div style="display:flex;gap:7px;">
+          <div style="flex:1.2;background:var(--gray);border-radius:7px;padding:9px 10px;"><div class="tag" style="background:var(--gray2);color:var(--ink2);">D-14 ~ D-1</div>
+            <div class="sub" style="margin-top:6px;line-height:1.75;color:var(--ink2);"><span class="b">사전 적립</span><br>위시리스트·장바구니 담기 유도<br>「이번엔 뭐 살지」 대화 조성</div></div>
+          <div style="flex:1;background:var(--card);border-radius:7px;padding:9px 10px;"><div class="tag">D-day</div>
+            <div class="sub" style="margin-top:6px;line-height:1.75;color:var(--ink2);"><span class="b">개시 점화</span><br>17시 개시 직후 동시 발행<br>축 1·2 집중 투하</div></div>
+          <div style="flex:1.3;background:var(--card2);border-radius:7px;padding:9px 10px;"><div class="tag d">쿠폰 마감일 ×3</div>
+            <div class="sub" style="margin-top:6px;line-height:1.75;color:var(--ink2);"><span class="b">재점화</span><br>쿠폰 구간 마감 전일·당일<br>축 4 딜 리마인드 집중</div></div>
+          <div style="flex:1;background:var(--gray);border-radius:7px;padding:9px 10px;"><div class="tag" style="background:var(--gray2);color:var(--ink2);">D+1 ~ D+14</div>
+            <div class="sub" style="margin-top:6px;line-height:1.75;color:var(--ink2);"><span class="b">후기 회수</span><br>도착·개봉·착용 인증<br>다음 회차 대화로 연결</div></div>
+        </div>
+      </div>
+      <div class="box fill2 f5" style="padding:11px 14px;">
+        <div class="lb">3일 단위 기획·발행 사이클</div>
+        <div class="flow" style="margin-top:8px;">
+          <div style="flex:1;background:#fff;border-radius:6px;padding:7px 9px;"><div class="sub b" style="color:var(--pri);">DAY 1</div><div class="sub" style="color:var(--ink2);">반응 키워드·후크 선정</div></div>
+          <div class="arw">→</div>
+          <div style="flex:1;background:#fff;border-radius:6px;padding:7px 9px;"><div class="sub b" style="color:var(--pri);">DAY 2</div><div class="sub" style="color:var(--ink2);">소재 제작·검수</div></div>
+          <div class="arw">→</div>
+          <div style="flex:1;background:#fff;border-radius:6px;padding:7px 9px;"><div class="sub b" style="color:var(--pri);">DAY 3</div><div class="sub" style="color:var(--ink2);">발행·반응 추적</div></div>
+        </div>
+        <div class="sub" style="margin-top:8px;line-height:1.75;color:var(--ink2);">반응 좋음 → <span class="b">변주 소재 추가 발행</span> · 반응 저조 → <span class="b">다음 사이클에서 신규 키워드로 교체</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft"><span>Megawari Plus⁺ · 4분기 진행 제안</span><span>11</span></div>
+</div></div>
+
+<!-- ===== 12. 일정 및 IMP 분배 ===== -->
+<div class="page"><div class="pad tight">
+  <div class="hd"><div class="bd">ohora</div><div class="sec">일정 및 노출 분배</div></div>
+  <h1>4분기 일정 및 IMP 분배</h1>
+  <div class="basis">월 배분 10월 25% · 11월 50% · 12월 25% &nbsp;·&nbsp; 4차 메가와리 2026.11.20~12.02 (Qoo10 공개 일정 기준 예상, 확정 시 조정) &nbsp;·&nbsp; 표기 노출은 1.5억원안 기준 &nbsp;·&nbsp; VAT 별도</div>
+  <div class="body">
+    <div class="row">
+      <div class="box f1">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><div class="lb">10월 · 평시 저변 확대</div><div class="tag">25%</div></div>
+        <div class="big" style="margin-top:7px;">375만<span class="unit">IMP</span></div>
+        <div class="sub">보장 기준 · 최대 750만</div>
+        <div class="hr"></div>
+        <div class="sub" style="line-height:1.75;color:var(--ink2);">· 3일 사이클 투고 개시 · 정규 표기 전환<br>· 育爪 루틴 12주 기록 착수<br>· UTM 측정 개시 · 주간 리포트<br>· 11월 사전 대화량 적립</div>
+      </div>
+      <div class="box fill2 f1" style="border:1.5px solid var(--pri);">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><div class="lb">11월 · 메가와리 집중</div><div class="tag d">50%</div></div>
+        <div class="big p" style="margin-top:7px;">750만<span class="unit">IMP</span></div>
+        <div class="sub">보장 기준 · 최대 1,500만</div>
+        <div class="hr"></div>
+        <div class="sub" style="line-height:1.75;color:var(--ink2);">· D-14 사전 적립 운영<br>· <span class="b">11.20 개시 동시 투하</span><br>· 쿠폰 마감일 3회 재점화 · BF 연계<br>· 반응 키워드 실시간 교체</div>
+      </div>
+      <div class="box f1">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><div class="lb">12월 · 연말 평시 유지</div><div class="tag">25%</div></div>
+        <div class="big" style="margin-top:7px;">375만<span class="unit">IMP</span></div>
+        <div class="sub">보장 기준 · 최대 750만</div>
+        <div class="hr"></div>
+        <div class="sub" style="line-height:1.75;color:var(--ink2);">· 메가와리 후기 회수 (~12.02)<br>· 연말 모임·파티 장면 소구<br>· 育爪 12주차 결과 공개<br>· 다음 회차 사전 대화 · 종합 리포트</div>
+      </div>
+    </div>
+    <div class="box" style="margin-top:10px;padding:13px 16px;">
+      <div class="ct">분기 타임라인</div>
+      <svg viewBox="0 0 880 122" style="width:100%;height:114px;">
+        <rect x="0" y="0" width="293" height="17" rx="4" fill="#f7f6f9"/>
+        <rect x="296" y="0" width="293" height="17" rx="4" fill="#e6daf8"/>
+        <rect x="592" y="0" width="288" height="17" rx="4" fill="#f7f6f9"/>
+        <text x="146" y="12" font-size="9" font-weight="800" fill="#6b7185" text-anchor="middle">10월 · 25%</text>
+        <text x="442" y="12" font-size="9" font-weight="800" fill="#7c3aed" text-anchor="middle">11월 · 50%</text>
+        <text x="736" y="12" font-size="9" font-weight="800" fill="#6b7185" text-anchor="middle">12월 · 25%</text>
+
+        <rect x="0" y="25" width="490" height="20" rx="4" fill="#ece8f3"/>
+        <text x="10" y="38" font-size="8.5" font-weight="700" fill="#333a4d">평시 저변 확대 · 3일 사이클 투고 (10.01 ~ 11.19)</text>
+        <rect x="492" y="25" width="196" height="20" rx="4" fill="#7c3aed"/>
+        <text x="590" y="38" font-size="8.5" font-weight="800" fill="#fff" text-anchor="middle">4차 메가와리 11.20 ~ 12.02</text>
+        <rect x="690" y="25" width="190" height="20" rx="4" fill="#ece8f3"/>
+        <text x="700" y="38" font-size="8.5" font-weight="700" fill="#333a4d">연말 평시 유지 (12.03 ~ 12.31)</text>
+
+        <rect x="392" y="49" width="100" height="16" rx="4" fill="#dac7fa"/>
+        <text x="442" y="60" font-size="7.5" font-weight="700" fill="#5b21b6" text-anchor="middle">D-14 사전 적립</text>
+        <rect x="492" y="49" width="196" height="16" rx="4" fill="#c4a6f7"/>
+        <text x="590" y="60" font-size="7.5" font-weight="700" fill="#4c1d95" text-anchor="middle">쿠폰 마감일 3회 집중 재점화</text>
+        <rect x="690" y="49" width="120" height="16" rx="4" fill="#dac7fa"/>
+        <text x="750" y="60" font-size="7.5" font-weight="700" fill="#5b21b6" text-anchor="middle">후기 회수</text>
+
+        <line x1="0" y1="72" x2="880" y2="72" stroke="#e8e4f0" stroke-width="1"/>
+        <g font-size="7.5" fill="#a3a8b8">
+          <text x="2" y="83">10.01</text><text x="196" y="83" text-anchor="middle">10.20</text>
+          <text x="392" y="83" text-anchor="middle">11.06</text>
+          <text x="492" y="83" text-anchor="middle" fill="#7c3aed" font-weight="700">11.20 개시</text>
+          <text x="688" y="83" text-anchor="middle" fill="#7c3aed" font-weight="700">12.02 종료</text>
+          <text x="878" y="83" text-anchor="end">12.31</text>
+        </g>
+        <g>
+          <text x="2" y="106" font-size="8" font-weight="800" fill="#1e2a4a">노출 배분</text>
+          <rect x="70" y="98" width="120" height="11" rx="3" fill="#cfcad9"/>
+          <rect x="193" y="98" width="240" height="11" rx="3" fill="#7c3aed"/>
+          <rect x="436" y="98" width="120" height="11" rx="3" fill="#cfcad9"/>
+          <text x="130" y="107" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">375만</text>
+          <text x="313" y="107" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">750만 IMP</text>
+          <text x="496" y="107" font-size="7.5" font-weight="700" fill="#fff" text-anchor="middle">375만</text>
+          <text x="566" y="107" font-size="7.5" fill="#6b7185">1.5억원안 보장 기준 · 합계 1,500만 IMP</text>
+        </g>
+      </svg>
+    </div>
+    <div class="box fill" style="margin-top:9px;padding:8px 14px;">
+      <div class="sub" style="color:var(--ink2);"><span class="b p">배분 근거</span> &nbsp;— 2025.01~2026.09.10 분석에서 메가와리 기간(전체의 14.7%)이 노출의 <span class="b">73.8%</span>를 차지하고, 건당 노출이 평시의 <span class="b">4.0배</span>. 11월에 절반을 집중하되, 10월 저변 적립 없이는 이 레버리지가 작동하지 않으므로 25%를 선행 투입.</div>
+    </div>
+  </div>
+  <div class="ft"><span>Megawari Plus⁺ · 4분기 진행 제안</span><span>12</span></div>
+</div></div>
+
+<!-- ===== 13. 예산 및 비용 구성 ===== -->
+<div class="page"><div class="pad tight">
+  <div class="hd"><div class="bd">ohora</div><div class="sec">예산 및 비용 구성</div></div>
+  <h1>예산 및 비용 구성</h1>
+  <div class="basis">모든 금액 VAT 및 일본 소비세 별도 &nbsp;·&nbsp; 대형 PR 캐스팅 비용 별도 견적 &nbsp;·&nbsp; 월 배분 10월 25% · 11월 50% · 12월 25% &nbsp;·&nbsp; 환율 8.88원/엔</div>
+  <div class="body">
+    <div class="row">
+      <div class="box f1">
+        <div class="lb m">PLAN A</div>
+        <div class="big" style="margin-top:5px;">1억 원</div>
+        <div class="hr"></div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;padding:3px 0;"><span class="mu">보장 노출</span><span class="b">1,000만 IMP</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;padding:3px 0;"><span class="mu">최대 노출</span><span class="b">2,000만 IMP</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;padding:3px 0;"><span class="mu">목표 매출</span><span class="b">1억 원 · ¥1,126만</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;padding:3px 0;border-top:1px solid var(--line);margin-top:3px;"><span class="mu">월 배분</span><span class="b">2,500 / 5,000 / 2,500만</span></div>
+        <div class="sub" style="margin-top:6px;">최소 유효 규모. 메가와리 집중도는 확보되나 10월 저변 적립 여력이 제한적</div>
+      </div>
+      <div class="box fill2 f1" style="border:1.5px solid var(--pri);position:relative;">
+        <div style="position:absolute;right:13px;top:11px;"><span class="tag d">권장</span></div>
+        <div class="lb m">PLAN B</div>
+        <div class="big p" style="margin-top:5px;">1.5억 원</div>
+        <div class="hr"></div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;padding:3px 0;"><span class="mu">보장 노출</span><span class="b">1,500만 IMP</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;padding:3px 0;"><span class="mu">최대 노출</span><span class="b">3,000만 IMP</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;padding:3px 0;"><span class="mu">목표 매출</span><span class="b">1.5억 원 · ¥1,690만</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;padding:3px 0;border-top:1px solid rgba(0,0,0,.08);margin-top:3px;"><span class="mu">월 배분</span><span class="b">3,750 / 7,500 / 3,750만</span></div>
+        <div class="sub" style="margin-top:6px;">3개 콘텐츠 축을 모두 상시 운영 가능한 최소 규모. <span class="b p">10월 저변 + 11월 집중</span>이 동시 성립</div>
+      </div>
+      <div class="box f1">
+        <div class="lb m">PLAN C</div>
+        <div class="big" style="margin-top:5px;">2억 원</div>
+        <div class="hr"></div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;padding:3px 0;"><span class="mu">보장 노출</span><span class="b">2,000만 IMP</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;padding:3px 0;"><span class="mu">최대 노출</span><span class="b">4,000만 IMP</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;padding:3px 0;"><span class="mu">목표 매출</span><span class="b">2억 원 · ¥2,253만</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;padding:3px 0;border-top:1px solid var(--line);margin-top:3px;"><span class="mu">월 배분</span><span class="b">5,000 / 1억 / 5,000만</span></div>
+        <div class="sub" style="margin-top:6px;">상위 크리에이터 확보 + IP 콜라보 연동 포함. 단일 게시물 100만 IMP급 설계 가능</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <div class="box f7">
+        <div class="ct">비용 구성</div>
+        <table>
+          <tr><th>항목</th><th>비중</th><th>1억 원</th><th>1.5억 원</th><th>2억 원</th></tr>
+          <tr><td class="k">크리에이터 캐스팅 · 투고료</td><td>55%</td><td>5,500만</td><td>8,250만</td><td>1억 1,000만</td></tr>
+          <tr><td class="k">확산 증폭 (앰플리피케이션)</td><td>25%</td><td>2,500만</td><td>3,750만</td><td>5,000만</td></tr>
+          <tr><td class="k">콘텐츠 기획 · 제작</td><td>12%</td><td>1,200만</td><td>1,800만</td><td>2,400만</td></tr>
+          <tr><td class="k">운영 · 측정 · 리포팅</td><td>8%</td><td>800만</td><td>1,200만</td><td>1,600만</td></tr>
+          <tr class="tot"><td>합계</td><td>100%</td><td>1억 원</td><td class="p">1.5억 원</td><td>2억 원</td></tr>
+        </table>
+        <div class="sub" style="margin-top:6px;">· 반응 데이터에 따라 <span class="b">앰플리피케이션 ↔ 캐스팅 간 ±10%p 조정</span> 운영 · 대형 PR 캐스팅·타이업은 본 예산 미포함(별도 견적)</div>
+      </div>
+      <div class="col f5">
+        <div class="box gray" style="padding:11px 13px;"><div class="lb">보장 구조</div>
+          <div class="sub" style="margin-top:6px;line-height:1.8;color:var(--ink2);">예산 <span class="b">1억원당 1,000만 IMP</span>를 계약 KPI로 보장. 기간 종료 시점 미달분은 <span class="b p">추가 투고로 보전</span>하며 추가 비용은 청구하지 않음</div></div>
+        <div class="box fill" style="padding:11px 13px;"><div class="lb">PR 캐스팅 업사이드</div>
+          <div class="sub" style="margin-top:6px;line-height:1.8;color:var(--ink2);">대형 크리에이터·잡지 타이업 연동 시 목표 이상의 노출·매출 증가 기대. <span class="b">캐스팅 비용 및 VAT 별도</span>, 참여 여부는 별도 협의</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft"><span>Megawari Plus⁺ · 4분기 진행 제안</span><span>13</span></div>
+</div></div>
+
+<!-- ===== 14. 기대 효과 ===== -->
+<div class="page"><div class="pad">
+  <div class="hd"><div class="bd">ohora</div><div class="sec">기대 효과</div></div>
+  <h1>기대 효과 · ROAS 100% 이상</h1>
+  <div class="basis">전환 가정: 1만 IMP당 유입 88명(동종 메가와리 캠페인 실적 기준) · 유입→주문 4.0% · 객단가 ¥3,200 &nbsp;·&nbsp; 환율 8.88원/엔 &nbsp;·&nbsp; ROAS = 매출 ÷ 바이럴 예산 &nbsp;·&nbsp; VAT 별도</div>
+  <div class="body">
+    <div class="box fill" style="padding:13px 16px;">
+      <div class="ct">전환 퍼널 — 1.5억원안 · 보장 기준</div>
+      <div class="flow" style="justify-content:space-between;">
+        <div style="flex:1;"><div class="sub">보장 노출</div><div style="font-size:18px;font-weight:800;margin-top:2px;color:var(--pri);">1,500만 IMP</div></div>
+        <div class="arw">→</div>
+        <div style="flex:1;"><div class="sub">유입 · 0.88%</div><div style="font-size:18px;font-weight:800;margin-top:2px;">13.2만 명</div></div>
+        <div class="arw">→</div>
+        <div style="flex:1;"><div class="sub">주문 · 4.0%</div><div style="font-size:18px;font-weight:800;margin-top:2px;">5,280 건</div></div>
+        <div class="arw">→</div>
+        <div style="flex:1;"><div class="sub">객단가</div><div style="font-size:18px;font-weight:800;margin-top:2px;">¥3,200</div></div>
+        <div class="arw">→</div>
+        <div style="flex:1;"><div class="sub">매출</div><div style="font-size:18px;font-weight:800;margin-top:2px;">1.5억 원</div></div>
+        <div class="arw">→</div>
+        <div style="flex:1;"><div class="sub">ROAS</div><div style="font-size:18px;font-weight:800;margin-top:2px;color:var(--pri);">100%</div></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <div class="box f7">
+        <div class="ct">예산안별 기대 효과</div>
+        <table>
+          <tr><th rowspan="2">구분</th><th colspan="2">1억 원</th><th colspan="2">1.5억 원</th><th colspan="2">2억 원</th></tr>
+          <tr><th>보장</th><th>최대</th><th>보장</th><th>최대</th><th>보장</th><th>최대</th></tr>
+          <tr><td class="k">노출 IMP</td><td>1,000만</td><td>2,000만</td><td>1,500만</td><td>3,000만</td><td>2,000만</td><td>4,000만</td></tr>
+          <tr><td class="k">유입</td><td>8.8만</td><td>17.6만</td><td>13.2만</td><td>26.4만</td><td>17.6만</td><td>35.2만</td></tr>
+          <tr><td class="k">주문</td><td>3,520건</td><td>7,040건</td><td>5,280건</td><td>10,560건</td><td>7,040건</td><td>14,080건</td></tr>
+          <tr><td class="k">매출 (엔)</td><td>¥1,126만</td><td>¥2,253만</td><td>¥1,690만</td><td>¥3,379만</td><td>¥2,253만</td><td>¥4,506만</td></tr>
+          <tr><td class="k">매출 (원)</td><td>1억</td><td>2억</td><td>1.5억</td><td>3억</td><td>2억</td><td>4억</td></tr>
+          <tr class="tot"><td>ROAS</td><td class="p">100%</td><td class="p">200%</td><td class="p">100%</td><td class="p">200%</td><td class="p">100%</td><td class="p">200%</td></tr>
+        </table>
+      </div>
+      <div class="col f5">
+        <div class="box fill2" style="padding:12px 14px;">
+          <div class="lb m">손익분기 · 보장 노출 달성 시</div>
+          <div class="big p" style="margin-top:5px;">ROAS 100<span class="unit">%</span></div>
+          <div class="sub" style="margin-top:5px;">보장 IMP만 달성해도 매출이 바이럴 예산과 동일 — <span class="b">예산 전액 회수</span></div>
+          <div class="hr"></div>
+          <div class="lb m">상한 · 최대 노출 달성 시</div>
+          <div class="big" style="margin-top:5px;">ROAS 200<span class="unit">%</span></div>
+          <div class="sub" style="margin-top:5px;">반응 소재 적중 시 도달 가능한 상한</div>
+        </div>
+        <div class="box" style="padding:11px 13px;">
+          <div class="lb">가정의 보수성</div>
+          <div class="sub" style="margin-top:6px;line-height:1.8;color:var(--ink2);">· 유입→주문 <span class="b">4.0%</span> 적용 — 동종 메가와리 캠페인 실적(11.55%)의 <span class="b p">약 1/3 수준</span><br>· 객단가 <span class="b">¥3,200</span> — 1박스 ¥1,800 기준 복수 구매 가정<br>· IP 콜라보·PR 캐스팅 효과는 <span class="b">목표에 미포함</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ft"><span>Megawari Plus⁺ · 4분기 진행 제안</span><span>14</span></div>
+</div></div>
+
+<!-- ===== 15. 운영 프로세스 및 역할 분담 ===== -->
+<div class="page"><div class="pad tight">
+  <div class="hd"><div class="bd">ohora</div><div class="sec">운영 프로세스 및 역할 분담</div></div>
+  <h1>운영 프로세스 및 역할 분담</h1>
+  <div class="basis">3일 단위 기획·발행 사이클 · 주간 의사결정 리포트 매주 공유 &nbsp;·&nbsp; UTM 기반 콘텐츠별 기여도 측정 &nbsp;·&nbsp; VAT 별도</div>
+  <div class="body">
+    <div class="box" style="padding:13px 16px;">
+      <div class="ct">주간 운영 사이클</div>
+      <div class="flow" style="justify-content:space-between;">
+        <div style="flex:1;background:var(--card);border-radius:7px;padding:9px 11px;"><div class="num">01</div><div class="lb" style="margin-top:3px;">반응 분석</div><div class="sub" style="margin-top:3px;">전주 키워드별 노출·확산 추이 집계</div></div>
+        <div class="arw">→</div>
+        <div style="flex:1;background:var(--card);border-radius:7px;padding:9px 11px;"><div class="num">02</div><div class="lb" style="margin-top:3px;">소재 결정</div><div class="sub" style="margin-top:3px;">집중·교체 키워드 확정 · 후크 설계</div></div>
+        <div class="arw">→</div>
+        <div style="flex:1;background:var(--card);border-radius:7px;padding:9px 11px;"><div class="num">03</div><div class="lb" style="margin-top:3px;">제작·검수</div><div class="sub" style="margin-top:3px;">소재 제작 · 약기법/IP 가이드 검수</div></div>
+        <div class="arw">→</div>
+        <div style="flex:1;background:var(--card);border-radius:7px;padding:9px 11px;"><div class="num">04</div><div class="lb" style="margin-top:3px;">발행·추적</div><div class="sub" style="margin-top:3px;">UTM 부여 발행 · 실시간 반응 추적</div></div>
+        <div class="arw">→</div>
+        <div style="flex:1;background:var(--card2);border-radius:7px;padding:9px 11px;"><div class="num">05</div><div class="lb" style="margin-top:3px;">주간 리포트</div><div class="sub" style="margin-top:3px;">성과 공유 · 다음 주 배분 조정</div></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <div class="box f1">
+        <div class="ct">역할 분담</div>
+        <table>
+          <tr><th>업무</th><th>ohora</th><th>레페리</th></tr>
+          <tr><td class="k">캠페인 전략 · 콘텐츠 축 설계</td><td>검토·승인</td><td class="p b">주관</td></tr>
+          <tr><td class="k">크리에이터 캐스팅 · 계약</td><td>—</td><td class="p b">주관</td></tr>
+          <tr><td class="k">소재 기획 · 제작</td><td>가이드 제공</td><td class="p b">주관</td></tr>
+          <tr><td class="k">제품 · 샘플 제공</td><td class="p b">주관</td><td>수량 요청</td></tr>
+          <tr><td class="k">약기법 · IP 가이드 검수</td><td class="p b">최종 승인</td><td>1차 검수</td></tr>
+          <tr><td class="k">UTM 설계 · 발급</td><td>스토어 연동</td><td class="p b">주관</td></tr>
+          <tr><td class="k">판매 · 유입 데이터 공유</td><td class="p b">제공</td><td>분석</td></tr>
+          <tr><td class="k">주간 리포트 작성·공유</td><td>피드백</td><td class="p b">주관</td></tr>
+        </table>
+      </div>
+      <div class="col f1">
+        <div class="box fill">
+          <div class="ct" style="margin-bottom:7px;">측정 체계 — UTM</div>
+          <div class="flow" style="margin-bottom:7px;">
+            <div style="flex:1;background:#fff;border-radius:6px;padding:7px 9px;"><div class="sub b">게시물별 UTM 부여</div></div>
+            <div class="arw">→</div>
+            <div style="flex:1;background:#fff;border-radius:6px;padding:7px 9px;"><div class="sub b">유입 · 주문 추적</div></div>
+            <div class="arw">→</div>
+            <div style="flex:1;background:#fff;border-radius:6px;padding:7px 9px;"><div class="sub b">예산 재배분</div></div>
+          </div>
+          <div class="sub" style="line-height:1.8;color:var(--ink2);">콘텐츠·소재·크리에이터별 고유 파라미터로 <span class="b">어떤 소재가 실제 구매로 이어졌는지</span> 개별 확인 → 성과 소재에 예산 집중, 저성과 소재 교체</div>
+        </div>
+        <div class="box gray" style="padding:10px 13px;">
+          <div style="display:flex;gap:14px;">
+            <div style="flex:1;"><div class="lb">주간 리포트 구성</div>
+              <div class="sub" style="margin-top:5px;line-height:1.75;color:var(--ink2);">① 키워드별 반응 · 확산 추이<br>② UTM 콘텐츠별 유입 → 주문<br>③ 보장 IMP 누적 달성률<br>④ 집중 · 교체 키워드 결정<br>⑤ 예산 배분 조정안</div></div>
+            <div style="flex:1;"><div class="lb">커뮤니케이션</div>
+              <div class="sub" style="margin-top:5px;line-height:1.75;color:var(--ink2);">· 주 1회 정기 리포트 (총 13회)<br>· 메가와리 기간(11.20~12.02)<br>&nbsp;&nbsp;<span class="b p">일 단위 현황 공유</span><br>· 긴급 이슈 24시간 내 대응·보고</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ft"><span>Megawari Plus⁺ · 4분기 진행 제안</span><span>15</span></div>
+</div></div>
+
+<!-- ===== 16. NEXT STEP ===== -->
+<div class="page"><div class="pad tight">
+  <div class="hd"><div class="bd">ohora</div><div class="sec">Next Step</div></div>
+  <h1>제안 요약 및 Next Step</h1>
+  <div class="basis">모든 금액 VAT 및 일본 소비세 별도 · 대형 PR 캐스팅 비용 별도 &nbsp;·&nbsp; 월 배분 10월 25% · 11월 50% · 12월 25% &nbsp;·&nbsp; 환율 8.88원/엔</div>
+  <div class="body">
+    <div class="row">
+      <div class="box fill f1"><div class="lb m">제안 예산 (권장)</div><div class="big p" style="margin-top:6px;">1.5억 원</div>
+        <div class="hr"></div><div class="sub">1억 / 1.5억 / 2억원 중 선택<br>VAT 및 일본 소비세 별도</div></div>
+      <div class="box fill f1"><div class="lb m">보장 노출 (계약 KPI)</div><div class="big p" style="margin-top:6px;">1,500만<span class="unit">IMP</span></div>
+        <div class="hr"></div><div class="sub">최대 3,000만 IMP<br>1억원당 1,000만 IMP 보장</div></div>
+      <div class="box fill f1"><div class="lb m">목표 매출</div><div class="big" style="margin-top:6px;">1.5억 원</div>
+        <div class="hr"></div><div class="sub">≈ ¥1,690만 (8.88원/엔)<br>예산 대비 100%</div></div>
+      <div class="box fill f1"><div class="lb m">기대 ROAS</div><div class="big p" style="margin-top:6px;">100<span class="unit">% 이상</span></div>
+        <div class="hr"></div><div class="sub">보장 달성 시 100%<br>최대 달성 시 200%</div></div>
+    </div>
+    <div class="row" style="margin-top:10px;">
+      <div class="box f7">
+        <div class="ct">제안 핵심 3</div>
+        <div class="li" style="border:none;"><div class="ix">01</div><div class="tx"><span class="b">확산 기반은 이미 완성되어 있다</span> — 2026년 1~9월 누적 노출이 2025년 연간의 <span class="b p">22배</span>. 경쟁사 대비 <span class="b p">26.9배</span>. 과제는 신규 인지가 아니라 <span class="b">타이밍 집중</span></div></div>
+        <div class="li"><div class="ix">02</div><div class="tx"><span class="b">메가와리에 몰아야 하는 이유가 데이터로 확인된다</span> — 전체 기간의 14.7%인 메가와리 91일이 노출의 <span class="b p">73.8%</span>를 차지하고, 건당 노출은 평시의 <span class="b p">4.0배</span></div></div>
+        <div class="li"><div class="ix">03</div><div class="tx"><span class="b">최대 확산 축은 컬러가 아니라 育爪다</span> — 노출 기여 <span class="b p">769만 IMP</span>로 1위. 사회인 TPO(187만) · IP 콜라보(628만)와 3축으로 운영</div></div>
+      </div>
+      <div class="box gray f5">
+        <div class="ct">진행 시 즉시 착수 항목</div>
+        <div class="sub" style="line-height:1.85;color:var(--ink2);">· 브랜드 정규 표기 <span class="b">「オホーラ」</span> 확정 및 해시태그 가이드 배포<br>· UTM 파라미터 규격 설계 · 스토어 연동<br>· 10월 1주차 크리에이터 캐스팅 리스트 확정<br>· 育爪 12주 기록 콘텐츠 착수 (10월 초 시작 필수)<br>· 4차 메가와리 확정 일정 공유 시 일정 재정렬</div>
+      </div>
+    </div>
+    <div class="box" style="margin-top:9px;padding:11px 14px;">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
+        <div class="ct" style="margin:0;">Next Step</div>
+        <div class="sub">育爪 12주 기록 콘텐츠를 위해 <span class="b p">10월 첫째 주 착수</span>가 필요합니다</div>
+      </div>
+      <div class="flow" style="justify-content:space-between;">
+        <div style="flex:1;background:var(--card);border-radius:7px;padding:9px 11px;"><div class="num">STEP 1</div><div class="lb" style="margin-top:4px;">예산안 회신</div><div class="sub" style="margin-top:3px;">1억 / 1.5억 / 2억원 중 진행 규모 확정</div></div>
+        <div class="arw">→</div>
+        <div style="flex:1;background:var(--card);border-radius:7px;padding:9px 11px;"><div class="num">STEP 2</div><div class="lb" style="margin-top:4px;">계약서 · 견적서</div><div class="sub" style="margin-top:3px;">회신 후 순차 전달 · 보장 IMP 조건 명기</div></div>
+        <div class="arw">→</div>
+        <div style="flex:1;background:var(--card);border-radius:7px;padding:9px 11px;"><div class="num">STEP 3</div><div class="lb" style="margin-top:4px;">킥오프 · 가이드 정렬</div><div class="sub" style="margin-top:3px;">표기·약기법·IP 가이드 확정 · UTM 설계</div></div>
+        <div class="arw">→</div>
+        <div style="flex:1;background:var(--card2);border-radius:7px;padding:9px 11px;"><div class="num">STEP 4</div><div class="lb" style="margin-top:4px;">10월 운영 개시</div><div class="sub" style="margin-top:3px;">3일 사이클 투고 · UTM 측정 시작</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft"><span>Megawari Plus⁺ · 4분기 진행 제안</span><span>16</span></div>
+</div></div>
+
+</div>
+</body>
+</html>
