@@ -71,6 +71,12 @@ tr.tot td{ border-top:1.5px solid var(--ink); border-bottom:none; font-weight:80
 .strip .st{ font-size:9.3px; font-weight:700; line-height:1.55; }
 /* ---- X post card ---- */
 .pw{ display:flex; flex-direction:column; }
+/* drop a real screenshot into captures/<handle>.png and it replaces the reconstruction;
+   if the file is missing the <img> removes itself and the rebuilt card shows through */
+.pshot{ position:relative; flex:1; display:flex; }
+.pshot > img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:top center;
+  border-radius:9px; border:1px solid var(--line); background:#fff; z-index:2; }
+.pshot.win > img{ border-color:var(--pri-l); box-shadow:0 0 0 2px var(--card); }
 .pcap{ margin-top:auto; padding-top:6px; }
 .pcard{ border:1px solid var(--line); border-radius:9px; background:#fff; padding:9px 10px; flex:1; display:flex; flex-direction:column; }
 .pcard.win{ border-color:var(--pri-l); box-shadow:0 0 0 2px var(--card); }
@@ -248,11 +254,11 @@ tr.tot td{ border-top:1.5px solid var(--ink); border-bottom:none; font-weight:80
 <div class="page"><div class="pad">
   <div class="hd"><div class="bd">오호라</div><div class="sec">경쟁 브랜드 분석</div></div>
   <h1>최상위 확산 게시물 비교 · 오호라 vs DASHING DIVA</h1>
-  <div class="basis">게시 원문 · 게시일 · 반응 지표는 X 수집 데이터 실측값 (게시 시각은 포스트 ID에서 복원) &nbsp;·&nbsp; 원문 이미지는 수집 대상에 미포함 — 첨부 매수만 표기한 <b>카드 재구성</b></div>
+  <div class="basis">게시 원문 · 게시일 · 반응 지표는 X 수집 데이터 실측값 (게시 시각은 포스트 ID에서 복원) &nbsp;·&nbsp; <span class="cap-note" data-alt="게시물 이미지는 <b>원문 캡처</b>">원문 이미지는 수집 대상에 미포함 — 첨부 매수만 표기한 <b>카드 재구성</b></span></div>
   <div class="body">
     <div class="row">
       <div class="pw f1">
-        <div class="pcard win">
+        <div class="pshot win"><img src="captures/yuMi426__.png" alt="" onerror="this.remove()"><div class="pcard win">
           <div class="pc-h"><div class="pc-av">う</div><div><div class="pc-n">うゆたま</div><div class="pc-m">@yuMi426__ · 2026.09.03</div></div></div>
           <div class="pc-b">みんな自爪育てた方が良いよ。
 何も考えず<b>ohoraの強化剤だけ塗っておけば３～４カ月で</b>これになる。
@@ -260,11 +266,11 @@ tr.tot td{ border-top:1.5px solid var(--ink); border-bottom:none; font-weight:80
 結局こういうシンプルな爪が世間受けも良ければ男ウケも良い</div>
           <div class="pc-img"><i>이미지 2장</i></div>
           <div class="pc-f"><span>💬 <b>33</b></span><span>🔁 <b>1.7K</b></span><span>♡ <b>13K</b></span><span class="vw">7.2M</span></div>
-        </div>
+        </div></div>
         <div class="pcap"><span class="i">IMP</span> <span class="v">7,200,000</span><div class="c">일반 유저 · 育爪 자발 추천 (7차 메가와리 기간)</div></div>
       </div>
       <div class="pw f1">
-        <div class="pcard win">
+        <div class="pshot win"><img src="captures/shmira0601.png" alt="" onerror="this.remove()"><div class="pcard win">
           <div class="pc-h"><div class="pc-av">つ</div><div><div class="pc-n">つ</div><div class="pc-m">@shmira0601 · 2026.09.17</div></div></div>
           <div class="pc-b">ポリッシュすらまともに塗れない不器用民ですが ohora のネイルチップおすすめです。
 
@@ -272,11 +278,11 @@ tr.tot td{ border-top:1.5px solid var(--ink); border-bottom:none; font-weight:80
 素材は100％ジェルなので、<b>サロンでやったジェルネイルと見分けつかない</b></div>
           <div class="pc-img"><i>이미지 2장</i></div>
           <div class="pc-f"><span>💬 <b>12</b></span><span>🔁 <b>616</b></span><span>♡ <b>4.6K</b></span><span class="vw">1.3M</span></div>
-        </div>
+        </div></div>
         <div class="pcap"><span class="i">IMP</span> <span class="v">1,300,000</span><div class="c">일반 유저 · 10분 / 2주 / 살롱급 숫자 후크</div></div>
       </div>
       <div class="pw f1">
-        <div class="pcard">
+        <div class="pshot"><img src="captures/keitadj3.png" alt="" onerror="this.remove()"><div class="pcard">
           <div class="pc-h"><div class="pc-av g">k</div><div><div class="pc-n">keitadj</div><div class="pc-m">@keitadj3 · 2026.09.17</div></div></div>
           <div class="pc-b">ウォニョン、広告モデル一覧
 
@@ -287,18 +293,18 @@ dyson / <b>DASHING DIVA</b> / New Balance
 Medicube / BVLGARI …＜22ブランド＞</div>
           <div class="pc-img"><i>이미지 4장</i></div>
           <div class="pc-f"><span>💬 <b>968</b></span><span>🔁 <b>3</b></span><span>♡ <b>127</b></span><span class="vw" style="color:var(--muted);">107K</span></div>
-        </div>
+        </div></div>
         <div class="pcap"><span class="i">IMP</span> <span class="v">107,000</span><div class="c m">팬덤 계정 · 22개 브랜드 나열 · 제품 언급 없음</div></div>
       </div>
       <div class="pw f1">
-        <div class="pcard">
+        <div class="pshot"><img src="captures/rii191002.png" alt="" onerror="this.remove()"><div class="pcard">
           <div class="pc-h"><div class="pc-av g">り</div><div><div class="pc-n">りぃ☺︎マイペース美容好き</div><div class="pc-m">@rii191002 · 2026.08.15</div></div></div>
           <div class="pc-b">最近爪がすぐ割れちゃうので、<b>ダッシングディバ</b>のセミキュアネイルシール+トップクリアジェル仕上げに🫶
 
 こちらのBeige Glam、ストック見たら未開封2箱あった🤣</div>
           <div class="pc-img"><i>이미지 2장</i></div>
           <div class="pc-f"><span>💬 <b>1</b></span><span>🔁 <b>3</b></span><span>♡ <b>43</b></span><span class="vw" style="color:var(--muted);">1.5K</span></div>
-        </div>
+        </div></div>
         <div class="pcap"><span class="i">IMP</span> <span class="v">1,500</span><div class="c m">DD 제품 경험 UGC 최고치 — 오호라 1위의 1/4,800</div></div>
       </div>
     </div>
@@ -360,11 +366,11 @@ Medicube / BVLGARI …＜22ブランド＞</div>
 <div class="page"><div class="pad">
   <div class="hd"><div class="bd">오호라</div><div class="sec">브랜드·제품 분석</div></div>
   <h1>X 바이럴 상위 노출 게시물 TOP 4</h1>
-  <div class="basis">게시 원문 · 게시일 · 반응 지표는 X 수집 데이터 실측값 &nbsp;·&nbsp; 원문 이미지는 수집 대상 미포함 — 첨부 매수만 표기한 <b>카드 재구성</b> &nbsp;·&nbsp; 상위 4건 합계 <b>1,090만 IMP</b> = 수집 표본 전체 노출의 <b>55.7%</b></div>
+  <div class="basis">게시 원문 · 게시일 · 반응 지표는 X 수집 데이터 실측값 &nbsp;·&nbsp; <span class="cap-note" data-alt="게시물 이미지는 <b>원문 캡처</b>">원문 이미지는 수집 대상 미포함 — 첨부 매수만 표기한 <b>카드 재구성</b></span> &nbsp;·&nbsp; 상위 4건 합계 <b>1,090만 IMP</b> = 수집 표본 전체 노출의 <b>55.7%</b></div>
   <div class="body">
     <div class="row">
       <div class="pw f1">
-        <div class="pcard win">
+        <div class="pshot win"><img src="captures/yuMi426__.png" alt="" onerror="this.remove()"><div class="pcard win">
           <div class="pc-h"><div class="pc-av">う</div><div><div class="pc-n">うゆたま</div><div class="pc-m">@yuMi426__ · 2026.09.03</div></div></div>
           <div class="pc-b">同意。1週間もすれば伸びて逆に貧乏くさく見えるのまじでコスパ悪くない？？
 
@@ -372,11 +378,11 @@ Medicube / BVLGARI …＜22ブランド＞</div>
 何も考えず<b>ohoraの強化剤だけ塗っておけば３～４カ月で</b>これになる。</div>
           <div class="pc-img"><i>이미지 2장</i></div>
           <div class="pc-f"><span>💬 <b>33</b></span><span>🔁 <b>1.7K</b></span><span>♡ <b>13K</b></span><span class="vw">7.2M</span></div>
-        </div>
+        </div></div>
         <div class="pcap"><span class="i">IMP</span> <span class="v">7,200,000</span><div class="c">育爪 논쟁에 인용으로 참전 → 단일 최대</div></div>
       </div>
       <div class="pw f1">
-        <div class="pcard win">
+        <div class="pshot win"><img src="captures/sararachanyo.png" alt="" onerror="this.remove()"><div class="pcard win">
           <div class="pc-h"><div class="pc-av">さ</div><div><div class="pc-n">さらら</div><div class="pc-m">@sararachanyo · 2026.04.30</div></div></div>
           <div class="pc-b">社会人は ohora のジェルネイルチップおすすめです❣️
 
@@ -385,11 +391,11 @@ TPOによって<b>寝る前の15分くらい</b>でサッと付けられるし<b
 プラスチックじゃなくてサロン用のジェルで出来てるから<b>チップ感皆無でバレたことない</b></div>
           <div class="pc-img"><i>이미지 3장</i></div>
           <div class="pc-f"><span>💬 <b>73</b></span><span>🔁 <b>304</b></span><span>♡ <b>3.1K</b></span><span class="vw">1.3M</span></div>
-        </div>
+        </div></div>
         <div class="pcap"><span class="i">IMP</span> <span class="v">1,300,000</span><div class="c">사회인 TPO — 동일 유저가 5/26 재게시 57.3만</div></div>
       </div>
       <div class="pw f1">
-        <div class="pcard win">
+        <div class="pshot win"><img src="captures/shmira0601.png" alt="" onerror="this.remove()"><div class="pcard win">
           <div class="pc-h"><div class="pc-av">つ</div><div><div class="pc-n">つ</div><div class="pc-m">@shmira0601 · 2026.09.17</div></div></div>
           <div class="pc-b">ポリッシュすらまともに塗れない不器用民ですが ohora のネイルチップおすすめです。
 
@@ -397,11 +403,11 @@ TPOによって<b>寝る前の15分くらい</b>でサッと付けられるし<b
 手洗ってもお風呂入っても、ネイルオイル塗ってもビクともしない。</div>
           <div class="pc-img"><i>이미지 2장</i></div>
           <div class="pc-f"><span>💬 <b>12</b></span><span>🔁 <b>616</b></span><span>♡ <b>4.6K</b></span><span class="vw">1.3M</span></div>
-        </div>
+        </div></div>
         <div class="pcap"><span class="i">IMP</span> <span class="v">1,300,000</span><div class="c">「불器用(손재주 없음)」 진입장벽 해소형</div></div>
       </div>
       <div class="pw f1">
-        <div class="pcard">
+        <div class="pshot"><img src="captures/ohora_jp.png" alt="" onerror="this.remove()"><div class="pcard">
           <div class="pc-h"><div class="pc-av">o</div><div><div class="pc-n">ohora (オホーラ) <span style="color:var(--pri);">공식</span></div><div class="pc-m">@ohora_jp · 2026.06.03</div></div></div>
           <div class="pc-b">／ 2026.6.19 🔓📢監督生の皆さまへ ＼
 
@@ -410,7 +416,7 @@ TPOによって<b>寝る前の15分くらい</b>でサッと付けられるし<b
 🎁数量限定の購入者ノベルティも…！？</div>
           <div class="pc-img"><i>이미지 3장</i></div>
           <div class="pc-f"><span>💬 <b>2</b></span><span>🔁 <b>1.9K</b></span><span>♡ <b>6.4K</b></span><span class="vw">1.1M</span></div>
-        </div>
+        </div></div>
         <div class="pcap"><span class="i">IMP</span> <span class="v">1,100,000</span><div class="c m">공식 계정 최고치 — 유저 게시물 3건이 이를 상회</div></div>
       </div>
     </div>
@@ -437,14 +443,14 @@ TPOによって<b>寝る前の15分くらい</b>でサッと付けられるし<b
 <div class="page"><div class="pad">
   <div class="hd"><div class="bd">오호라</div><div class="sec">브랜드·제품 분석</div></div>
   <h1>확산된 게시물 vs 확산되지 않은 게시물</h1>
-  <div class="basis">게시 원문 · 반응 지표는 X 수집 데이터 실측값 · 원문 이미지 미수집(카드 재구성) &nbsp;·&nbsp; 같은 제품(네일강화제)을 다룬 게시물 간 비교 &nbsp;·&nbsp; VAT 별도</div>
+  <div class="basis">게시 원문 · 반응 지표는 X 수집 데이터 실측값 · <span class="cap-note" data-alt="게시물 이미지는 <b>원문 캡처</b>">원문 이미지 미수집(카드 재구성)</span> &nbsp;·&nbsp; 같은 제품(네일강화제)을 다룬 게시물 간 비교 &nbsp;·&nbsp; VAT 별도</div>
   <div class="body">
     <div class="row">
       <div class="f6" style="display:flex;flex-direction:column;">
         <div class="tag" style="margin-bottom:7px;align-self:flex-start;">확산됨 · 유저 언어</div>
         <div class="row" style="flex:1;">
           <div class="pw f1">
-            <div class="pcard win">
+            <div class="pshot win"><img src="captures/mochi__cosme.png" alt="" onerror="this.remove()"><div class="pcard win">
               <div class="pc-h"><div class="pc-av">M</div><div><div class="pc-n">MOCHI</div><div class="pc-m">@mochi__cosme · 2026.03.05</div></div></div>
               <div class="pc-b"><b>育爪についてよく聞かれるけど</b>
 トップコートではなく ohora のネイル強化剤使ってます！
@@ -454,18 +460,18 @@ TPOによって<b>寝る前の15分くらい</b>でサッと付けられるし<b
 何より色が可愛いくてスカルプの時より爪褒められる☺️</div>
               <div class="pc-img"><i>이미지 3장</i></div>
               <div class="pc-f"><span>💬 <b>2</b></span><span>🔁 <b>511</b></span><span>♡ <b>4K</b></span><span class="vw">477K</span></div>
-            </div>
+            </div></div>
             <div class="pcap"><span class="i">IMP</span> <span class="v">477,000</span><div class="c">질문받는 상황 → 개인 답변 형식 · 과장 농담 포함</div></div>
           </div>
           <div class="pw f1">
-            <div class="pcard win">
+            <div class="pshot win"><img src="captures/japancapsuletoy.png" alt="" onerror="this.remove()"><div class="pcard win">
               <div class="pc-h"><div class="pc-av">ガ</div><div><div class="pc-n">ガチャガチャサラリーマン</div><div class="pc-m">@japancapsuletoy · 2026.08.25</div></div></div>
               <div class="pc-b">【 ohora ディズニー <b>ツイステッドワンダーランド</b> ミニチュアパッケージコレクション】
 
 8月25日(火)順次のガチャガチャ。 #pr</div>
               <div class="pc-img"><i>이미지 없음</i></div>
               <div class="pc-f"><span>💬 <b>3</b></span><span>🔁 <b>1.3K</b></span><span>♡ <b>8.4K</b></span><span class="vw">344K</span></div>
-            </div>
+            </div></div>
             <div class="pcap"><span class="i">IMP</span> <span class="v">344,000</span><div class="c">7차 메가와리 D-3 · 팬덤 정보 계정 경유</div></div>
           </div>
         </div>
@@ -474,7 +480,7 @@ TPOによって<b>寝る前の15分くらい</b>でサッと付けられるし<b
         <div class="tag o" style="margin-bottom:7px;align-self:flex-start;">확산 실패 · 브랜드 언어</div>
         <div class="row" style="flex:1;">
           <div class="pw f1">
-            <div class="pcard">
+            <div class="pshot"><img src="captures/momoha_csm.png" alt="" onerror="this.remove()"><div class="pcard">
               <div class="pc-h"><div class="pc-av g">m</div><div><div class="pc-n">momoha</div><div class="pc-m">@momoha_csm · 2026.04.28</div></div></div>
               <div class="pc-b"><b>#PR #Ohora</b> Ohora（<b>オホラ</b>）ネイル強化剤
 ❤️ウォーターシロップ ストロベリー
@@ -482,18 +488,18 @@ TPOによって<b>寝る前の15分くらい</b>でサッと付けられるし<b
 爪が薄くて割れやすい人におすすめ！<b>タンパク質不足で弱くなった爪を内側から補強</b>しながら、13種のペプチド複合体＋ビタミンEが…</div>
               <div class="pc-img"><i>이미지 2장</i></div>
               <div class="pc-f"><span>💬 <b>1</b></span><span>🔁 <b>—</b></span><span>♡ <b>6</b></span><span class="vw" style="color:var(--muted);">3.7K</span></div>
-            </div>
+            </div></div>
             <div class="pcap"><span class="i">IMP</span> <span class="v">3,700</span><div class="c m">동일 제품 · 성분 나열형 → 477,000의 <b>1/129</b></div></div>
           </div>
           <div class="pw f1">
-            <div class="pcard">
+            <div class="pshot"><img src="captures/skm6c.png" alt="" onerror="this.remove()"><div class="pcard">
               <div class="pc-h"><div class="pc-av g">色</div><div><div class="pc-n">色見</div><div class="pc-m">@skm6c · 2026.09.19</div></div></div>
               <div class="pc-b">ohoraのネイル強化剤<b>全然だめだった</b>🥹
 
 2日で爪の端が欠けて、5日で爪折れてしまった……爪が弱すぎる……</div>
               <div class="pc-img"><i>이미지 없음</i></div>
               <div class="pc-f"><span>💬 <b>—</b></span><span>🔁 <b>—</b></span><span>♡ <b>—</b></span><span class="vw" style="color:var(--muted);">89</span></div>
-            </div>
+            </div></div>
             <div class="pcap"><span class="i">IMP</span> <span class="v">89</span><div class="c m">부정 후기 · 확산력 거의 없음 (전체 부정 5.2%)</div></div>
           </div>
         </div>
@@ -1139,5 +1145,15 @@ TPOによって<b>寝る前の15分くらい</b>でサッと付けられるし<b
 </div>
 
 </div>
+<script>
+/* a capture that failed to load removes itself (see .pshot img onerror),
+   so a page still holding one is showing real screenshots -> fix its basis note */
+addEventListener('load', function(){
+  document.querySelectorAll('.page').forEach(function(pg){
+    var note = pg.querySelector('.cap-note');
+    if (note && pg.querySelector('.pshot > img')) note.innerHTML = note.dataset.alt;
+  });
+});
+</script>
 </body>
 </html>
